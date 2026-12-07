@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil SEMA - Hasil Voting Pimpinan')
+@section('title', 'Hasil SEMA - Hasil Voting Admin')
 @section('page_title', 'Hasil Voting — SEMA')
 
 @push('styles')
@@ -13,13 +13,13 @@
         <h4 class="fw-bold mb-1">Hasil Voting SEMA</h4>
         <p class="text-muted small mb-0">Rekapitulasi seluruh calon Senat Mahasiswa Universitas beserta jumlah pemilih.</p>
     </div>
-    <a href="{{ route('pimpinan.voting.export', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-unimed">
+    <a href="{{ route('admin.voting.export', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-unimed">
         <i class="fas fa-file-excel me-1"></i> Export Excel (.xlsx)
     </a>
 </div>
 
 <div class="modern-card p-3 p-md-4 mb-4">
-    <form action="{{ route('pimpinan.voting.sema') }}" method="GET" class="row g-2 align-items-end">
+    <form action="{{ route('admin.voting.sema') }}" method="GET" class="row g-2 align-items-end">
         <div class="col-md-5">
             <label for="schedule_id" class="form-label small fw-semibold text-muted mb-1">Jadwal Pemilihan</label>
             <select name="schedule_id" id="schedule_id" class="form-select">

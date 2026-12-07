@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {
-            if ($request->is('admin', 'admin/*', 'pimpinan', 'pimpinan/*')) {
+            if ($request->is('admin', 'admin/*')) {
                 return route('administrator.login');
             }
 

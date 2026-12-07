@@ -26,7 +26,7 @@ class StaffAuthService
             ]);
         }
 
-        if (! in_array($user->role, [UserRole::ADMIN, UserRole::PIMPINAN], true)) {
+        if ($user->role !== UserRole::ADMIN) {
             throw ValidationException::withMessages([
                 'email' => 'Akun mahasiswa wajib masuk menggunakan SSO UNIMED.',
             ]);

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Pimpinan;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Voting\VotingExcelExportService;
@@ -21,7 +21,7 @@ class VotingReportController extends Controller
     {
         $scheduleId = $request->filled('schedule_id') ? $request->integer('schedule_id') : null;
 
-        return view('pimpinan.voting.sema', $this->resultService->getSemaReport($scheduleId));
+        return view('admin.voting.sema', $this->resultService->getSemaReport($scheduleId));
     }
 
     public function semaf(Request $request): View
@@ -29,7 +29,7 @@ class VotingReportController extends Controller
         $scheduleId = $request->filled('schedule_id') ? $request->integer('schedule_id') : null;
         $facultyId = $request->filled('faculty_id') ? $request->integer('faculty_id') : null;
 
-        return view('pimpinan.voting.semaf', $this->resultService->getSemafReport($scheduleId, $facultyId));
+        return view('admin.voting.semaf', $this->resultService->getSemafReport($scheduleId, $facultyId));
     }
 
     public function exportExcel(Request $request): StreamedResponse

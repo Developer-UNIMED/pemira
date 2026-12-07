@@ -42,13 +42,6 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function pimpinan(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::PIMPINAN,
-        ]);
-    }
-
     public function mahasiswa(?int $facultyId = null): static
     {
         return $this->state(fn (array $attributes) => [

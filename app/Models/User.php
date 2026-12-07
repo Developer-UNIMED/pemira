@@ -68,11 +68,6 @@ class User extends Authenticatable
         return $this->role === UserRole::ADMIN;
     }
 
-    public function isPimpinan(): bool
-    {
-        return $this->role === UserRole::PIMPINAN;
-    }
-
     public function isMahasiswa(): bool
     {
         return $this->role === UserRole::MAHASISWA;

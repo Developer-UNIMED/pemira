@@ -25,6 +25,7 @@ class DashboardController extends Controller
         $scheduleState = $this->scheduleService->getScheduleState();
         $activeScheduleId = $scheduleState['schedule']?->id;
         $results = $this->resultService->getResults($activeScheduleId);
+        $ongoingResults = $this->resultService->getOngoingDashboardResults(5);
 
         return view('admin.dashboard', [
             'scheduleState' => $scheduleState,
@@ -32,6 +33,7 @@ class DashboardController extends Controller
             'semafCount' => $this->semafService->count($activeScheduleId),
             'facultyCount' => $this->facultyService->listAll()->count(),
             'summary' => $results['summary'],
+            'ongoingResults' => $ongoingResults,
         ]);
     }
 }

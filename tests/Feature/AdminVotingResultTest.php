@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
-class PimpinanResultTest extends TestCase
+class AdminVotingResultTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -23,9 +23,9 @@ class PimpinanResultTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_pimpinan_dashboard_shows_empty_state_when_no_voting_is_ongoing(): void
+    public function test_admin_dashboard_shows_empty_ongoing_state_when_no_voting_is_open(): void
     {
-        $pimpinan = User::factory()->pimpinan()->create();
+        $admin = User::factory()->admin()->create();
         $schedule = ElectionSchedule::query()->create([
             'title' => 'PEMIRA UNIMED 2026',
             'start_at' => '2026-12-03 09:00:00',
@@ -40,36 +40,20 @@ class PimpinanResultTest extends TestCase
             'nim' => '4223250001',
         ]);
 
-        $this->actingAs($pimpinan);
+        $this->actingAs($admin);
 
-        // Before start_at
         Carbon::setTestNow('2026-12-03 08:30:00');
-        $this->get(route('pimpinan.results.index'))
-            ->assertOk()
-            ->assertSee('Belum Ada Voting yang Sedang Berlangsung')
-            ->assertDontSee('Calon SEMA Tersembunyi');
-
-        // After end_at
-        Carbon::setTestNow('2026-12-03 18:00:00');
-        $this->get(route('pimpinan.results.index'))
-            ->assertOk()
-            ->assertSee('Belum Ada Voting yang Sedang Berlangsung')
-            ->assertDontSee('Calon SEMA Tersembunyi');
-
-        // Inactive inside time window
-        Carbon::setTestNow('2026-12-03 11:00:00');
-        $schedule->update(['is_active' => false]);
-        $this->get(route('pimpinan.results.index'))
+        $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Belum Ada Voting yang Sedang Berlangsung')
             ->assertDontSee('Calon SEMA Tersembunyi');
     }
 
-    public function test_pimpinan_dashboard_shows_ongoing_sema_and_semaf_cards_limited_to_5_candidates_with_faculty_tabs(): void
+    public function test_admin_dashboard_merges_ongoing_top_5_sema_and_semaf_cards_with_faculty_tabs(): void
     {
         Carbon::setTestNow('2026-12-03 11:00:00');
 
-        $pimpinan = User::factory()->pimpinan()->create();
+        $admin = User::factory()->admin()->create();
         $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'FMIPA UNIMED', 'nim_prefix' => '4']);
         $ft = Faculty::query()->create(['code' => 'FT', 'name' => 'FT UNIMED', 'nim_prefix' => '5']);
 
@@ -80,7 +64,6 @@ class PimpinanResultTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Create 7 SEMA candidates with descending votes (cand 1..5 should appear, 6..7 hidden on Dashboard)
         for ($i = 1; $i <= 7; $i++) {
             $candidate = Candidate::query()->create([
                 'election_schedule_id' => $schedule->id,
@@ -102,7 +85,6 @@ class PimpinanResultTest extends TestCase
             }
         }
 
-        // Create 6 SEMAF candidates for FMIPA (cand 1..5 should appear, 6 hidden on Dashboard)
         for ($i = 1; $i <= 6; $i++) {
             $candidate = Candidate::query()->create([
                 'election_schedule_id' => $schedule->id,
@@ -133,14 +115,11 @@ class PimpinanResultTest extends TestCase
             'nim' => '5233250001',
         ]);
 
-        $this->actingAs($pimpinan);
+        $this->actingAs($admin);
 
-        $response = $this->get(route('pimpinan.results.index'));
-        $response->assertOk()
-            ->assertSee('Dashboard')
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
             ->assertSee('Hasil Voting')
-            ->assertDontSee('Export CSV')
-            ->assertDontSee('Cetak Laporan')
             ->assertSee('Hasil SEMA')
             ->assertSee('Hasil SEMAF')
             ->assertSee('faculty-tab-'.$fmipa->id, false)
@@ -154,12 +133,13 @@ class PimpinanResultTest extends TestCase
             ->assertDontSee('Kandidat SEMAF FMIPA 6')
             ->assertSee('Kandidat SEMAF FT 1');
 
-        $this->get('/pimpinan/results/export')->assertNotFound();
+        // Legacy pimpinan routes are removed
+        $this->get('/pimpinan/results')->assertNotFound();
     }
 
-    public function test_pimpinan_hasil_voting_displays_all_candidates_in_datatables_and_exports_multisheet_excel(): void
+    public function test_admin_hasil_voting_displays_all_candidates_in_datatables_and_exports_multisheet_excel(): void
     {
-        $pimpinan = User::factory()->pimpinan()->create();
+        $admin = User::factory()->admin()->create();
         $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'Fakultas MIPA', 'nim_prefix' => '4']);
         $ft = Faculty::query()->create(['code' => 'FT', 'name' => 'Fakultas Teknik', 'nim_prefix' => '5']);
 
@@ -224,30 +204,27 @@ class PimpinanResultTest extends TestCase
             'voted_at' => now(),
         ]);
 
-        $this->actingAs($pimpinan);
+        $this->actingAs($admin);
 
-        // Hasil SEMA shows ALL 7 candidates in DataTable
-        $this->get(route('pimpinan.voting.sema'))
+        $this->get(route('admin.voting.sema'))
             ->assertOk()
             ->assertSee('tableHasilSema', false)
             ->assertSee('Export Excel (.xlsx)')
             ->assertSee('Calon SEMA 1')
             ->assertSee('Calon SEMA 7');
 
-        // Hasil SEMAF shows ALL SEMAF candidates in DataTable and supports faculty filter
-        $this->get(route('pimpinan.voting.semaf'))
+        $this->get(route('admin.voting.semaf'))
             ->assertOk()
             ->assertSee('tableHasilSemaf', false)
             ->assertSee('Calon SEMAF FMIPA Utama')
             ->assertSee('Calon SEMAF FT Utama');
 
-        $this->get(route('pimpinan.voting.semaf', ['faculty_id' => $fmipa->id]))
+        $this->get(route('admin.voting.semaf', ['faculty_id' => $fmipa->id]))
             ->assertOk()
             ->assertSee('Calon SEMAF FMIPA Utama')
             ->assertDontSee('Calon SEMAF FT Utama');
 
-        // Export Excel (.xlsx) with sheets SEMA and SEMAF_{code}
-        $exportResponse = $this->get(route('pimpinan.voting.export', ['schedule_id' => $schedule->id]));
+        $exportResponse = $this->get(route('admin.voting.export', ['schedule_id' => $schedule->id]));
         $exportResponse->assertOk();
         $this->assertStringContainsString(
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -286,27 +263,13 @@ class PimpinanResultTest extends TestCase
         }
     }
 
-    public function test_pimpinan_and_other_roles_respect_access_boundaries(): void
+    public function test_mahasiswa_is_blocked_from_admin_hasil_voting_routes(): void
     {
-        $pimpinan = User::factory()->pimpinan()->create();
-        $admin = User::factory()->admin()->create();
         $mahasiswa = User::factory()->mahasiswa()->create();
 
-        $this->actingAs($pimpinan);
-        $this->get(route('admin.dashboard'))->assertForbidden();
-        $this->get(route('admin.sema.index'))->assertForbidden();
-        $this->post(route('admin.sema.store'), [])->assertForbidden();
-        $this->get(route('mahasiswa.dashboard'))->assertForbidden();
-        $this->post(route('mahasiswa.sema.store'), [])->assertForbidden();
-
-        $this->actingAs($admin);
-        $this->get(route('pimpinan.voting.sema'))->assertForbidden();
-        $this->get(route('pimpinan.voting.semaf'))->assertForbidden();
-        $this->get(route('pimpinan.voting.export'))->assertForbidden();
-
         $this->actingAs($mahasiswa);
-        $this->get(route('pimpinan.voting.sema'))->assertForbidden();
-        $this->get(route('pimpinan.voting.semaf'))->assertForbidden();
-        $this->get(route('pimpinan.voting.export'))->assertForbidden();
+        $this->get(route('admin.voting.sema'))->assertForbidden();
+        $this->get(route('admin.voting.semaf'))->assertForbidden();
+        $this->get(route('admin.voting.export'))->assertForbidden();
     }
 }

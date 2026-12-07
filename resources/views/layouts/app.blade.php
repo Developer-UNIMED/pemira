@@ -44,6 +44,9 @@
 
             <nav class="sidebar-nav">
                 @if ($authUser?->isAdmin())
+                    @php
+                        $isHasilVotingOpen = request()->routeIs('admin.voting.*');
+                    @endphp
                     <div class="sidebar-section-title">Menu Utama</div>
                     <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-gauge-high"></i></span>
@@ -64,6 +67,32 @@
                         <span>Import Excel Calon</span>
                     </a>
 
+                    <div class="sidebar-section-title mt-2">Rekapitulasi</div>
+                    <a href="#adminHasilVotingMenu"
+                       class="sidebar-link justify-content-between {{ $isHasilVotingOpen ? 'active' : '' }}"
+                       data-bs-toggle="collapse"
+                       role="button"
+                       aria-expanded="{{ $isHasilVotingOpen ? 'true' : 'false' }}"
+                       aria-controls="adminHasilVotingMenu">
+                        <span class="d-flex align-items-center gap-2">
+                            <span class="sidebar-link-icon"><i class="fas fa-chart-column"></i></span>
+                            <span>Hasil Voting</span>
+                        </span>
+                        <i class="fas fa-chevron-down sidebar-chevron"></i>
+                    </a>
+                    <div class="collapse {{ $isHasilVotingOpen ? 'show' : '' }}" id="adminHasilVotingMenu">
+                        <div class="sidebar-submenu">
+                            <a href="{{ route('admin.voting.sema') }}" class="sidebar-sublink {{ request()->routeIs('admin.voting.sema') ? 'active' : '' }}">
+                                <i class="fas fa-landmark fa-xs"></i>
+                                <span>Hasil SEMA</span>
+                            </a>
+                            <a href="{{ route('admin.voting.semaf') }}" class="sidebar-sublink {{ request()->routeIs('admin.voting.semaf') ? 'active' : '' }}">
+                                <i class="fas fa-building-user fa-xs"></i>
+                                <span>Hasil SEMAF</span>
+                            </a>
+                        </div>
+                    </div>
+
                     <div class="sidebar-section-title mt-2">Pengaturan</div>
                     <a href="{{ route('admin.schedules.index') }}" class="sidebar-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
@@ -74,47 +103,6 @@
                         <span>Master Fakultas</span>
                     </a>
                     <a href="{{ route('admin.account.edit') }}" class="sidebar-link {{ request()->routeIs('admin.account.*') ? 'active' : '' }}">
-                        <span class="sidebar-link-icon"><i class="fas fa-user-gear"></i></span>
-                        <span>Pengaturan Akun</span>
-                    </a>
-                @elseif ($authUser?->isPimpinan())
-                    @php
-                        $isHasilVotingOpen = request()->routeIs('pimpinan.voting.*');
-                    @endphp
-                    <div class="sidebar-section-title">Menu Utama</div>
-                    <a href="{{ route('pimpinan.results.index') }}" class="sidebar-link {{ request()->routeIs('pimpinan.results.*') ? 'active' : '' }}">
-                        <span class="sidebar-link-icon"><i class="fas fa-gauge-high"></i></span>
-                        <span>Dashboard</span>
-                    </a>
-
-                    <div class="sidebar-section-title mt-2">Rekapitulasi</div>
-                    <a href="#pimpinanHasilVotingMenu"
-                       class="sidebar-link justify-content-between {{ $isHasilVotingOpen ? 'active' : '' }}"
-                       data-bs-toggle="collapse"
-                       role="button"
-                       aria-expanded="{{ $isHasilVotingOpen ? 'true' : 'false' }}"
-                       aria-controls="pimpinanHasilVotingMenu">
-                        <span class="d-flex align-items-center gap-2">
-                            <span class="sidebar-link-icon"><i class="fas fa-chart-column"></i></span>
-                            <span>Hasil Voting</span>
-                        </span>
-                        <i class="fas fa-chevron-down sidebar-chevron"></i>
-                    </a>
-                    <div class="collapse {{ $isHasilVotingOpen ? 'show' : '' }}" id="pimpinanHasilVotingMenu">
-                        <div class="sidebar-submenu">
-                            <a href="{{ route('pimpinan.voting.sema') }}" class="sidebar-sublink {{ request()->routeIs('pimpinan.voting.sema') ? 'active' : '' }}">
-                                <i class="fas fa-landmark fa-xs"></i>
-                                <span>Hasil SEMA</span>
-                            </a>
-                            <a href="{{ route('pimpinan.voting.semaf') }}" class="sidebar-sublink {{ request()->routeIs('pimpinan.voting.semaf') ? 'active' : '' }}">
-                                <i class="fas fa-building-user fa-xs"></i>
-                                <span>Hasil SEMAF</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="sidebar-section-title mt-2">Pengaturan</div>
-                    <a href="{{ route('pimpinan.account.edit') }}" class="sidebar-link {{ request()->routeIs('pimpinan.account.*') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-user-gear"></i></span>
                         <span>Pengaturan Akun</span>
                     </a>
@@ -192,12 +180,6 @@
                                 @if ($authUser->isAdmin())
                                     <li>
                                         <a href="{{ route('admin.account.edit') }}" class="dropdown-item py-2">
-                                            <i class="fas fa-user-gear me-2 text-unimed"></i> Pengaturan Akun
-                                        </a>
-                                    </li>
-                                @elseif ($authUser->isPimpinan())
-                                    <li>
-                                        <a href="{{ route('pimpinan.account.edit') }}" class="dropdown-item py-2">
                                             <i class="fas fa-user-gear me-2 text-unimed"></i> Pengaturan Akun
                                         </a>
                                     </li>

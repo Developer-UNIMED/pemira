@@ -7,15 +7,13 @@ use App\Http\Controllers\Admin\FacultyController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SemaController;
 use App\Http\Controllers\Admin\SemafController;
+use App\Http\Controllers\Admin\VotingReportController;
 use App\Http\Controllers\Auth\KeycloakAuthController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboardController;
 use App\Http\Controllers\Mahasiswa\SemaVoteController;
 use App\Http\Controllers\Mahasiswa\SemafVoteController;
-use App\Http\Controllers\Pimpinan\AccountController as PimpinanAccountController;
-use App\Http\Controllers\Pimpinan\ResultController;
-use App\Http\Controllers\Pimpinan\VotingReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -26,7 +24,7 @@ Route::middleware('guest')->group(function (): void {
     Route::get('/auth/keycloak/redirect', [KeycloakAuthController::class, 'redirect'])->name('auth.keycloak.redirect');
     Route::get('/auth/keycloak/callback', [KeycloakAuthController::class, 'callback'])->name('auth.keycloak.callback');
 
-    // Dedicated Admin & Pimpinan Login Portal
+    // Dedicated Administrator Login Portal
     Route::get('/administrator', [StaffLoginController::class, 'showAdministratorLoginForm'])->name('administrator.login');
     Route::post('/administrator', [StaffLoginController::class, 'authenticate'])->name('administrator.authenticate');
 });
@@ -47,6 +45,12 @@ Route::prefix('admin')
         Route::get('/import-candidates', [CandidateImportController::class, 'index'])->name('candidates.import.index');
         Route::post('/import-candidates', [CandidateImportController::class, 'store'])->name('candidates.import.store');
 
+        Route::prefix('hasil-voting')->name('voting.')->group(function (): void {
+            Route::get('/sema', [VotingReportController::class, 'sema'])->name('sema');
+            Route::get('/semaf', [VotingReportController::class, 'semaf'])->name('semaf');
+            Route::get('/export', [VotingReportController::class, 'exportExcel'])->name('export');
+        });
+
         Route::resource('schedules', ScheduleController::class)->except(['show']);
         Route::patch('schedules/{schedule}/activate', [ScheduleController::class, 'activate'])
             ->name('schedules.activate');
@@ -55,22 +59,6 @@ Route::prefix('admin')
 
         Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
         Route::put('/account', [AccountController::class, 'update'])->name('account.update');
-    });
-
-Route::prefix('pimpinan')
-    ->name('pimpinan.')
-    ->middleware(['auth', 'role:pimpinan'])
-    ->group(function (): void {
-        Route::get('/results', [ResultController::class, 'index'])->name('results.index');
-
-        Route::prefix('hasil-voting')->name('voting.')->group(function (): void {
-            Route::get('/sema', [VotingReportController::class, 'sema'])->name('sema');
-            Route::get('/semaf', [VotingReportController::class, 'semaf'])->name('semaf');
-            Route::get('/export', [VotingReportController::class, 'exportExcel'])->name('export');
-        });
-
-        Route::get('/account', [PimpinanAccountController::class, 'edit'])->name('account.edit');
-        Route::put('/account', [PimpinanAccountController::class, 'update'])->name('account.update');
     });
 
 Route::prefix('mahasiswa')

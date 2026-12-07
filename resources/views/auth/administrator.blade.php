@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Login Administrator & Pimpinan - PEMIRA UNIMED 2026')
+@section('title', 'Login Administrator - PEMIRA UNIMED 2026')
 
 @section('content')
 <div class="container py-3">
@@ -12,12 +12,12 @@
                 </span>
                 <div>
                     <div class="fw-bold text-dark lh-sm" style="font-size: 1.05rem;">PEMIRA UNIMED 2026</div>
-                    <small class="text-muted">Panel Administrator &amp; Pimpinan</small>
+                    <small class="text-muted">Panel Administrator</small>
                 </div>
             </div>
 
-            <h3 class="fw-bold mb-1">Masuk Pengelola</h3>
-            <p class="text-muted small mb-4">Khusus akun resmi Admin dan Pimpinan Universitas Negeri Medan.</p>
+            <h3 class="fw-bold mb-1">Masuk Administrator</h3>
+            <p class="text-muted small mb-4">Khusus akun resmi Administrator PEMIRA Universitas Negeri Medan.</p>
 
             @if ($errors->any())
                 <div class="alert alert-danger border-0 rounded-3 small py-2 px-3 mb-3">

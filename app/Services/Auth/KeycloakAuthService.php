@@ -32,8 +32,8 @@ class KeycloakAuthService
 
         $existing = $this->findExistingUser($kcUser);
 
-        if ($existing && in_array($existing->role, [UserRole::ADMIN, UserRole::PIMPINAN], true)) {
-            throw new VotingException('Akun Admin atau Pimpinan wajib login menggunakan formulir login resmi.');
+        if ($existing && $existing->role === UserRole::ADMIN) {
+            throw new VotingException('Akun Admin wajib login menggunakan formulir login resmi.');
         }
 
         $facultyId = $this->resolveFacultyId($kcUser, $existing?->faculty_id);

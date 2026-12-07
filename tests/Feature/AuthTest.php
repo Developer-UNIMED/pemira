@@ -34,34 +34,12 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($admin);
 
         $this->get(route('admin.dashboard'))->assertOk();
-        $this->get(route('pimpinan.results.index'))->assertForbidden();
         $this->get(route('mahasiswa.dashboard'))->assertForbidden();
 
         $logoutResponse = $this->post(route('logout'));
         $logoutResponse->assertRedirect(route('administrator.login'));
         $logoutResponse->assertSessionMissing('success');
         $this->assertGuest();
-    }
-
-    public function test_pimpinan_can_login_via_administrator_route_without_sweetalert_flash(): void
-    {
-        $pimpinan = User::factory()->pimpinan()->create([
-            'email' => 'pimpinan@unimed.ac.id',
-            'password' => Hash::make('secret123'),
-        ]);
-
-        $response = $this->post(route('administrator.authenticate'), [
-            'email' => 'pimpinan@unimed.ac.id',
-            'password' => 'secret123',
-        ]);
-
-        $response->assertRedirect(route('pimpinan.results.index'));
-        $response->assertSessionMissing('success');
-        $this->assertAuthenticatedAs($pimpinan);
-
-        $this->get(route('pimpinan.results.index'))->assertOk();
-        $this->get(route('admin.dashboard'))->assertForbidden();
-        $this->get(route('mahasiswa.dashboard'))->assertForbidden();
     }
 
     public function test_student_login_page_hides_administrator_login_form(): void
@@ -94,7 +72,6 @@ class AuthTest extends TestCase
     public function test_guests_are_redirected_to_appropriate_login_portal(): void
     {
         $this->get(route('admin.dashboard'))->assertRedirect(route('administrator.login'));
-        $this->get(route('pimpinan.results.index'))->assertRedirect(route('administrator.login'));
         $this->get(route('mahasiswa.dashboard'))->assertRedirect(route('login'));
     }
 
@@ -146,7 +123,6 @@ class AuthTest extends TestCase
 
         $this->get(route('mahasiswa.dashboard'))->assertOk();
         $this->get(route('admin.dashboard'))->assertForbidden();
-        $this->get(route('pimpinan.results.index'))->assertForbidden();
     }
 
     public function test_admin_account_cannot_be_hijacked_via_keycloak_callback(): void

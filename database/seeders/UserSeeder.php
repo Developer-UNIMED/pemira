@@ -20,15 +20,5 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-
-        User::query()->updateOrCreate(
-            ['email' => 'pimpinan@unimed.ac.id'],
-            [
-                'name' => 'Pimpinan Universitas Negeri Medan',
-                'password' => Hash::make('password'),
-                'role' => UserRole::PIMPINAN,
-                'email_verified_at' => now(),
-            ]
-        );
     }
 }

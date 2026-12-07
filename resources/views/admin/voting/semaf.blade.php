@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil SEMAF - Hasil Voting Pimpinan')
+@section('title', 'Hasil SEMAF - Hasil Voting Admin')
 @section('page_title', 'Hasil Voting — SEMAF')
 
 @push('styles')
@@ -13,13 +13,13 @@
         <h4 class="fw-bold mb-1">Hasil Voting SEMAF</h4>
         <p class="text-muted small mb-0">Rekapitulasi seluruh calon Senat Mahasiswa Fakultas beserta jumlah pemilih.</p>
     </div>
-    <a href="{{ route('pimpinan.voting.export', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-unimed">
+    <a href="{{ route('admin.voting.export', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-unimed">
         <i class="fas fa-file-excel me-1"></i> Export Excel (.xlsx)
     </a>
 </div>
 
 <div class="modern-card p-3 p-md-4 mb-4">
-    <form action="{{ route('pimpinan.voting.semaf') }}" method="GET" class="row g-2 align-items-end">
+    <form action="{{ route('admin.voting.semaf') }}" method="GET" class="row g-2 align-items-end">
         <div class="col-md-4">
             <label for="schedule_id" class="form-label small fw-semibold text-muted mb-1">Jadwal Pemilihan</label>
             <select name="schedule_id" id="schedule_id" class="form-select">
@@ -46,7 +46,7 @@
                 <i class="fas fa-filter me-1 text-primary"></i> Terapkan
             </button>
             @if ($selectedFacultyId)
-                <a href="{{ route('pimpinan.voting.semaf', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-light border text-muted">
+                <a href="{{ route('admin.voting.semaf', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-light border text-muted">
                     Reset
                 </a>
             @endif

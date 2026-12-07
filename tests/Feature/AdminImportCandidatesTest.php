@@ -121,14 +121,9 @@ class AdminImportCandidatesTest extends TestCase
         }
     }
 
-    public function test_non_admin_roles_cannot_access_candidate_import(): void
+    public function test_mahasiswa_cannot_access_candidate_import(): void
     {
-        $pimpinan = User::factory()->pimpinan()->create();
         $mahasiswa = User::factory()->mahasiswa()->create();
-
-        $this->actingAs($pimpinan);
-        $this->get(route('admin.candidates.import.index'))->assertForbidden();
-        $this->post(route('admin.candidates.import.store'), [])->assertForbidden();
 
         $this->actingAs($mahasiswa);
         $this->get(route('admin.candidates.import.index'))->assertForbidden();
