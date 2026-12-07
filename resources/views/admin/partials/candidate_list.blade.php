@@ -42,7 +42,7 @@
                                 <div class="small text-muted">{{ $candidate->faculty?->name ?? '-' }}</div>
                             </td>
                         @endif
-                        <td class="fw-semibold text-dark">{{ $candidate->name }}</td>
+                        <td class="fw-semibold text-dark text-uppercase">{{ \Illuminate\Support\Str::upper($candidate->name) }}</td>
                         <td><span class="badge bg-light text-dark border fw-medium">{{ $candidate->nim }}</span></td>
                         <td class="small text-muted">{{ $candidate->schedule?->title ?? '-' }}</td>
                         <td class="text-end">
@@ -53,7 +53,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="button" class="btn btn-sm btn-light border text-danger"
-                                        onclick="confirmDelete('delete-{{ $moduleKey }}-table-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.$candidate->name), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})"
+                                        onclick="confirmDelete('delete-{{ $moduleKey }}-table-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.\Illuminate\Support\Str::upper($candidate->name)), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})"
                                         title="Hapus">
                                     <i class="fas fa-trash"></i>
                                 </button>
@@ -101,7 +101,7 @@
                                     </span>
                                 @endif
 
-                                <h5 class="fw-bold mb-1">{{ $candidate->name }}</h5>
+                                <h5 class="fw-bold mb-1 text-uppercase">{{ \Illuminate\Support\Str::upper($candidate->name) }}</h5>
                                 <div class="small text-muted mb-1">
                                     <i class="fas fa-id-badge me-1"></i>NIM: <span class="fw-semibold text-dark">{{ $candidate->nim }}</span>
                                 </div>
@@ -118,7 +118,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn btn-light border text-danger w-100 btn-sm py-2"
-                                            onclick="confirmDelete('delete-{{ $moduleKey }}-grid-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.$candidate->name), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})">
+                                            onclick="confirmDelete('delete-{{ $moduleKey }}-grid-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.\Illuminate\Support\Str::upper($candidate->name)), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})">
                                         <i class="fas fa-trash me-1"></i> Hapus
                                     </button>
                                 </form>

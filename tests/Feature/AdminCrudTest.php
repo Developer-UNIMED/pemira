@@ -232,7 +232,7 @@ class AdminCrudTest extends TestCase
             ->assertSee('btn-view-grid-sema', false)
             ->assertSee('view-table-sema', false)
             ->assertSee('view-grid-sema', false)
-            ->assertSee('Rizky Pratama');
+            ->assertSee('RIZKY PRATAMA');
 
         $this->get(route('admin.semaf.index'))
             ->assertOk()
@@ -240,7 +240,7 @@ class AdminCrudTest extends TestCase
             ->assertSee('btn-view-grid-semaf', false)
             ->assertSee('view-table-semaf', false)
             ->assertSee('view-grid-semaf', false)
-            ->assertSee('Andi Wijaya');
+            ->assertSee('ANDI WIJAYA');
     }
 
     public function test_admin_can_filter_sema_candidates_by_faculty_nim_prefix(): void
@@ -278,27 +278,27 @@ class AdminCrudTest extends TestCase
         // No faculty filter: shows all SEMA candidates with resolved faculty labels
         $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id]))
             ->assertOk()
-            ->assertSee('Calon SEMA FMIPA')
-            ->assertSee('Calon SEMA FT')
+            ->assertSee('CALON SEMA FMIPA')
+            ->assertSee('CALON SEMA FT')
             ->assertSee('FMIPA')
             ->assertSee('FT');
 
         // Filter by FMIPA
         $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $fmipa->id]))
             ->assertOk()
-            ->assertSee('Calon SEMA FMIPA')
-            ->assertDontSee('Calon SEMA FT');
+            ->assertSee('CALON SEMA FMIPA')
+            ->assertDontSee('CALON SEMA FT');
 
         // Filter by FT
         $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $ft->id]))
             ->assertOk()
-            ->assertSee('Calon SEMA FT')
-            ->assertDontSee('Calon SEMA FMIPA');
+            ->assertSee('CALON SEMA FT')
+            ->assertDontSee('CALON SEMA FMIPA');
 
         // Filter by faculty without nim_prefix returns empty list
         $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $unprefixed->id]))
             ->assertOk()
-            ->assertDontSee('Calon SEMA FMIPA')
-            ->assertDontSee('Calon SEMA FT');
+            ->assertDontSee('CALON SEMA FMIPA')
+            ->assertDontSee('CALON SEMA FT');
     }
 }

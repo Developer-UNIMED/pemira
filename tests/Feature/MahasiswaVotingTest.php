@@ -97,13 +97,13 @@ class MahasiswaVotingTest extends TestCase
 
         $this->get(route('mahasiswa.sema.index'))
             ->assertOk()
-            ->assertSee('Calon SEMA FMIPA')
-            ->assertDontSee('Calon SEMA FT Rahasia');
+            ->assertSee('CALON SEMA FMIPA')
+            ->assertDontSee('CALON SEMA FT RAHASIA');
 
         $this->get(route('mahasiswa.semaf.index'))
             ->assertOk()
-            ->assertSee('Calon SEMAF FMIPA')
-            ->assertDontSee('Calon SEMAF FT Rahasia');
+            ->assertSee('CALON SEMAF FMIPA')
+            ->assertDontSee('CALON SEMAF FT RAHASIA');
     }
 
     public function test_mahasiswa_sema_falls_back_to_kode_identitas_nim_prefix_when_faculty_is_not_mapped(): void
@@ -117,8 +117,8 @@ class MahasiswaVotingTest extends TestCase
         $this->actingAs($mahasiswaFtUnmapped)
             ->get(route('mahasiswa.sema.index'))
             ->assertOk()
-            ->assertSee('Calon SEMA FT Rahasia')
-            ->assertDontSee('Calon SEMA FMIPA');
+            ->assertSee('CALON SEMA FT RAHASIA')
+            ->assertDontSee('CALON SEMA FMIPA');
     }
 
     public function test_voting_is_rejected_outside_schedule_window(): void

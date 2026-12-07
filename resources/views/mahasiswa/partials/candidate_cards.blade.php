@@ -47,7 +47,7 @@
                                 </span>
                             @endif
 
-                            <h5 class="fw-bold mb-1">{{ $candidate->name }}</h5>
+                            <h5 class="fw-bold mb-1 text-uppercase">{{ \Illuminate\Support\Str::upper($candidate->name) }}</h5>
                             <div class="small text-muted mb-4">
                                 <i class="fas fa-id-badge me-1"></i>NIM: <span class="fw-semibold text-dark">{{ $candidate->nim }}</span>
                             </div>
@@ -59,7 +59,7 @@
                                     @csrf
                                     <input type="hidden" name="candidate_id" value="{{ $candidate->id }}">
                                     <button type="button" class="btn btn-unimed w-100 py-2"
-                                            onclick="confirmVote('vote-form-{{ $candidate->id }}', @js($candidate->name), '{{ $moduleLabel }}')">
+                                            onclick="confirmVote('vote-form-{{ $candidate->id }}', @js(\Illuminate\Support\Str::upper($candidate->name)), '{{ $moduleLabel }}')">
                                         <i class="fas fa-check-to-slot me-1"></i> Pilih Calon Ini
                                     </button>
                                 </form>
