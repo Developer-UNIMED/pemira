@@ -1,0 +1,237 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\CandidateModule;
+use App\Models\Candidate;
+use App\Models\ElectionSchedule;
+use App\Models\Faculty;
+use App\Models\User;
+use App\Models\Vote;
+use App\Support\AvatarGenerator;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminCrudTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_crud_sema_candidates_with_photo_and_unique_nim(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+
+        // Create
+        $photo = UploadedFile::fake()->image('sema1.jpg', 300, 300);
+        $this->post(route('admin.sema.store'), [
+            'election_schedule_id' => $schedule->id,
+            'name' => 'Calon SEMA Satu',
+            'nim' => '4223250001',
+            'photo' => $photo,
+        ])->assertRedirect(route('admin.sema.index'));
+
+        $candidate = Candidate::query()->where('module_type', CandidateModule::SEMA->value)->firstOrFail();
+        $this->assertNull($candidate->faculty_id);
+        $this->assertNotNull($candidate->photo_path);
+        Storage::disk('public')->assertExists($candidate->photo_path);
+
+        // Duplicate NIM in same schedule & module rejected
+        $this->from(route('admin.sema.create'))->post(route('admin.sema.store'), [
+            'election_schedule_id' => $schedule->id,
+            'name' => 'Calon SEMA Duplikat',
+            'nim' => '4223250001',
+        ])->assertSessionHasErrors('nim');
+
+        // Update
+        $this->put(route('admin.sema.update', $candidate->id), [
+            'election_schedule_id' => $schedule->id,
+            'name' => 'Calon SEMA Updated',
+            'nim' => '4223250099',
+        ])->assertRedirect(route('admin.sema.index'));
+
+        $this->assertDatabaseHas('candidates', [
+            'id' => $candidate->id,
+            'name' => 'Calon SEMA Updated',
+            'nim' => '4223250099',
+        ]);
+
+        // Delete
+        $this->delete(route('admin.sema.destroy', $candidate->id))
+            ->assertRedirect(route('admin.sema.index'));
+        $this->assertDatabaseMissing('candidates', ['id' => $candidate->id]);
+    }
+
+    public function test_admin_can_crud_semaf_candidates_scoped_by_faculty(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'FMIPA UNIMED', 'nim_prefix' => '4']);
+        $ft = Faculty::query()->create(['code' => 'FT', 'name' => 'FT UNIMED', 'nim_prefix' => '5']);
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+
+        // Faculty is required for SEMAF
+        $this->from(route('admin.semaf.create'))->post(route('admin.semaf.store'), [
+            'election_schedule_id' => $schedule->id,
+            'name' => 'Tanpa Fakultas',
+            'nim' => '4223250010',
+        ])->assertSessionHasErrors('faculty_id');
+
+        // Create for FMIPA
+        $this->post(route('admin.semaf.store'), [
+            'election_schedule_id' => $schedule->id,
+            'faculty_id' => $fmipa->id,
+            'name' => 'SEMAF FMIPA 1',
+            'nim' => '4223250010',
+        ])->assertRedirect(route('admin.semaf.index'));
+
+        // Create for FT with different NIM
+        $this->post(route('admin.semaf.store'), [
+            'election_schedule_id' => $schedule->id,
+            'faculty_id' => $ft->id,
+            'name' => 'SEMAF FT 1',
+            'nim' => '5223250010',
+        ])->assertRedirect(route('admin.semaf.index'));
+
+        // Duplicate NIM in SEMAF rejected
+        $this->from(route('admin.semaf.create'))->post(route('admin.semaf.store'), [
+            'election_schedule_id' => $schedule->id,
+            'faculty_id' => $fmipa->id,
+            'name' => 'SEMAF FMIPA Duplikat',
+            'nim' => '4223250010',
+        ])->assertSessionHasErrors('nim');
+    }
+
+    public function test_admin_can_manage_global_schedules_with_single_active_enforcement(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('admin.schedules.store'), [
+            'title' => 'Jadwal Pertama',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.schedules.index'));
+
+        $this->post(route('admin.schedules.store'), [
+            'title' => 'Jadwal Kedua',
+            'start_at' => '2026-12-04 09:00:00',
+            'end_at' => '2026-12-04 17:00:00',
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.schedules.index'));
+
+        $first = ElectionSchedule::query()->where('title', 'Jadwal Pertama')->firstOrFail();
+        $second = ElectionSchedule::query()->where('title', 'Jadwal Kedua')->firstOrFail();
+
+        $this->assertFalse($first->is_active);
+        $this->assertTrue($second->is_active);
+
+        $this->patch(route('admin.schedules.activate', $first->id))
+            ->assertRedirect(route('admin.schedules.index'));
+
+        $this->assertTrue($first->refresh()->is_active);
+        $this->assertFalse($second->refresh()->is_active);
+    }
+
+    public function test_cannot_delete_candidate_that_already_has_votes(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create();
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $candidate = Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'name' => 'Calon Berisi Suara',
+            'nim' => '4223250055',
+        ]);
+
+        Vote::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'user_id' => $mahasiswa->id,
+            'candidate_id' => $candidate->id,
+            'module_type' => CandidateModule::SEMA,
+            'voted_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.sema.destroy', $candidate->id))
+            ->assertRedirect(route('admin.sema.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('candidates', ['id' => $candidate->id]);
+    }
+
+    public function test_admin_sema_and_semaf_pages_render_table_and_grid_views_with_local_avatars(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'FMIPA UNIMED', 'nim_prefix' => '4']);
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $sema = Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'name' => 'Rizky Pratama',
+            'nim' => '4223250001',
+        ]);
+
+        $semaf = Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMAF,
+            'faculty_id' => $fmipa->id,
+            'name' => 'Andi Wijaya',
+            'nim' => '4233250002',
+        ]);
+
+        $svg = AvatarGenerator::svg($sema->name, $sema->id);
+        $this->assertStringContainsString('<svg', $svg);
+        $this->assertStringContainsString('RP', $svg);
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $sema->photoUrl());
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $semaf->photoUrl());
+
+        $this->actingAs($admin);
+
+        $this->get(route('admin.sema.index'))
+            ->assertOk()
+            ->assertSee('btn-view-table-sema', false)
+            ->assertSee('btn-view-grid-sema', false)
+            ->assertSee('view-table-sema', false)
+            ->assertSee('view-grid-sema', false)
+            ->assertSee('Rizky Pratama');
+
+        $this->get(route('admin.semaf.index'))
+            ->assertOk()
+            ->assertSee('btn-view-table-semaf', false)
+            ->assertSee('btn-view-grid-semaf', false)
+            ->assertSee('view-table-semaf', false)
+            ->assertSee('view-grid-semaf', false)
+            ->assertSee('Andi Wijaya');
+    }
+}
