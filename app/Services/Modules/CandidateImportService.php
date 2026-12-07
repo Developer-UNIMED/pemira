@@ -9,6 +9,7 @@ use App\Repositories\Contracts\FacultyRepositoryInterface;
 use App\Repositories\Contracts\ScheduleRepositoryInterface;
 use App\Repositories\Contracts\SemaRepositoryInterface;
 use App\Repositories\Contracts\SemafRepositoryInterface;
+use App\Services\Landing\LandingDataService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -150,6 +151,8 @@ class CandidateImportService
                 }
             }
         });
+
+        LandingDataService::clearCache();
 
         return $summary;
     }

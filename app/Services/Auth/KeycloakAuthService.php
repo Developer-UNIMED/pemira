@@ -20,10 +20,10 @@ class KeycloakAuthService
 
     public function handleCallback(KeycloakUser $kcUser): User
     {
-        $allowedGroup = trim((string) config('services.keycloak.allowed_student_group', ''));
+        $allowedGroup = trim((string) config('services.keycloak.allowed_student_group', '/Mahasiswa'));
 
-        if ($allowedGroup !== '' && ! in_array($allowedGroup, $kcUser->userGroups, true)) {
-            throw new VotingException('Akun SSO UNIMED Anda tidak terdaftar dalam grup mahasiswa yang diizinkan.');
+        if ($allowedGroup !== '' && ! $this->hasAllowedStudentGroup($kcUser->userGroups, $allowedGroup)) {
+            throw new VotingException('Akses ditolak. Hanya akun dengan grup Mahasiswa yang diperbolehkan login ke PEMIRA UNIMED.');
         }
 
         if ($kcUser->email === '' && $kcUser->kodeIdentitas === '' && $kcUser->sub === '') {
@@ -102,6 +102,34 @@ class KeycloakAuthService
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<int, string>  $userGroups
+     */
+    private function hasAllowedStudentGroup(array $userGroups, string $allowedGroupConfig): bool
+    {
+        $allowedList = array_values(array_filter(array_map(
+            fn (string $group): string => $this->normalizeGroupName($group),
+            explode(',', $allowedGroupConfig)
+        )));
+
+        if ($allowedList === []) {
+            return true;
+        }
+
+        foreach ($userGroups as $group) {
+            if (in_array($this->normalizeGroupName($group), $allowedList, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeGroupName(string $group): string
+    {
+        return mb_strtolower(ltrim(trim($group), '/'));
     }
 
     private function resolveFacultyId(KeycloakUser $kcUser, ?int $fallbackFacultyId): ?int

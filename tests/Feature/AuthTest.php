@@ -86,7 +86,7 @@ class AuthTest extends TestCase
         $rawClaims = [
             'sub' => 'kc-sub-999',
             'NIK' => '1271010101010001',
-            'user_group' => ['mahasiswa'],
+            'user_group' => ['/Mahasiswa'],
             'email_verified' => true,
             'mobile' => '081200001111',
             'name' => 'Andi Mahasiswa',
@@ -125,6 +125,30 @@ class AuthTest extends TestCase
         $this->get(route('admin.dashboard'))->assertForbidden();
     }
 
+    public function test_pegawai_or_non_mahasiswa_sso_group_is_rejected_on_keycloak_callback(): void
+    {
+        $socialiteUser = (new SocialiteTwoUser)->setRaw([
+            'sub' => 'kc-sub-pegawai-001',
+            'kode_identitas' => '198501012010121001',
+            'user_group' => ['/Pegawai'],
+            'name' => 'Budi Pegawai UNIMED',
+            'email' => 'pegawai@unimed.ac.id',
+        ])->map([
+            'id' => 'kc-sub-pegawai-001',
+            'name' => 'Budi Pegawai UNIMED',
+            'email' => 'pegawai@unimed.ac.id',
+        ]);
+
+        Socialite::fake('keycloak', $socialiteUser);
+
+        $response = $this->get(route('auth.keycloak.callback'));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('error', 'Akses ditolak. Hanya akun dengan grup Mahasiswa yang diperbolehkan login ke PEMIRA UNIMED.');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'pegawai@unimed.ac.id']);
+    }
+
     public function test_admin_account_cannot_be_hijacked_via_keycloak_callback(): void
     {
         User::factory()->admin()->create([
@@ -134,6 +158,7 @@ class AuthTest extends TestCase
         $socialiteUser = (new SocialiteTwoUser)->setRaw([
             'sub' => 'kc-sub-admin-attempt',
             'kode_identitas' => '12345678',
+            'user_group' => ['/Mahasiswa'],
             'name' => 'Fake Admin',
             'email' => 'admin@unimed.ac.id',
         ])->map([

@@ -57,4 +57,36 @@ class KeycloakUserTest extends TestCase
         $this->assertFalse($user->emailVerified);
         $this->assertSame('', $user->mobile);
     }
+
+    public function test_it_falls_back_to_jwt_access_token_claims_when_userinfo_lacks_user_group(): void
+    {
+        $header = rtrim(strtr(base64_encode((string) json_encode(['alg' => 'RS256', 'typ' => 'JWT'])), '+/', '-_'), '=');
+        $payload = rtrim(strtr(base64_encode((string) json_encode([
+            'sub' => 'kc-jwt-sub',
+            'kode_identitas' => '4223250011',
+            'user_group' => ['/Mahasiswa'],
+            'NIK' => '1271000000000001',
+        ])), '+/', '-_'), '=');
+        $fakeJwt = "{$header}.{$payload}.signature";
+
+        $socialiteUser = (new \Laravel\Socialite\Two\User)
+            ->setToken($fakeJwt)
+            ->setRaw([
+                'sub' => 'kc-jwt-sub',
+                'name' => 'Rizky Mahasiswa',
+                'email' => 'rizky@mhs.unimed.ac.id',
+            ])
+            ->map([
+                'id' => 'kc-jwt-sub',
+                'name' => 'Rizky Mahasiswa',
+                'email' => 'rizky@mhs.unimed.ac.id',
+            ]);
+
+        $kcUser = KeycloakUser::fromSocialiteUser($socialiteUser);
+
+        $this->assertSame(['/Mahasiswa'], $kcUser->userGroups);
+        $this->assertSame('4223250011', $kcUser->kodeIdentitas);
+        $this->assertSame('1271000000000001', $kcUser->nik);
+        $this->assertSame('Rizky Mahasiswa', $kcUser->fullName);
+    }
 }

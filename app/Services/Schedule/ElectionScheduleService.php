@@ -5,6 +5,7 @@ namespace App\Services\Schedule;
 use App\Exceptions\VotingException;
 use App\Models\ElectionSchedule;
 use App\Repositories\Contracts\ScheduleRepositoryInterface;
+use App\Services\Landing\LandingDataService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -38,7 +39,7 @@ class ElectionScheduleService
      */
     public function create(array $data): ElectionSchedule
     {
-        return DB::transaction(function () use ($data): ElectionSchedule {
+        $schedule = DB::transaction(function () use ($data): ElectionSchedule {
             $isActive = (bool) ($data['is_active'] ?? false);
 
             $schedule = $this->schedules->create([
@@ -54,6 +55,10 @@ class ElectionScheduleService
 
             return $schedule->refresh();
         });
+
+        LandingDataService::clearCache();
+
+        return $schedule;
     }
 
     /**
@@ -63,7 +68,7 @@ class ElectionScheduleService
     {
         $schedule = $this->findOrFail($id);
 
-        return DB::transaction(function () use ($schedule, $data): ElectionSchedule {
+        $updated = DB::transaction(function () use ($schedule, $data): ElectionSchedule {
             $isActive = (bool) ($data['is_active'] ?? false);
 
             $updated = $this->schedules->update($schedule, [
@@ -79,17 +84,25 @@ class ElectionScheduleService
 
             return $updated->refresh();
         });
+
+        LandingDataService::clearCache();
+
+        return $updated;
     }
 
     public function activate(int $id): ElectionSchedule
     {
         $schedule = $this->findOrFail($id);
 
-        return DB::transaction(function () use ($schedule): ElectionSchedule {
+        $activated = DB::transaction(function () use ($schedule): ElectionSchedule {
             $this->schedules->deactivateAllExcept($schedule->id);
 
             return $this->schedules->update($schedule, ['is_active' => true]);
         });
+
+        LandingDataService::clearCache();
+
+        return $activated;
     }
 
     public function delete(int $id): void
@@ -101,6 +114,7 @@ class ElectionScheduleService
         }
 
         $this->schedules->delete($schedule);
+        LandingDataService::clearCache();
     }
 
     public function getActiveSchedule(): ?ElectionSchedule
@@ -125,8 +139,14 @@ class ElectionScheduleService
      */
     public function getScheduleState(): array
     {
-        $schedule = $this->getActiveSchedule();
+        return $this->buildScheduleState($this->getActiveSchedule());
+    }
 
+    /**
+     * @return array{schedule: ?ElectionSchedule, status: string, is_open: bool, message: string}
+     */
+    public function buildScheduleState(?ElectionSchedule $schedule): array
+    {
         if (! $schedule) {
             return [
                 'schedule' => null,

@@ -41,7 +41,7 @@ return [
         'redirect' => env('KEYCLOAK_REDIRECT_URI'),
         'base_url' => env('KEYCLOAK_BASE_URL'),
         'realms' => env('KEYCLOAK_REALM'),
-        'allowed_student_group' => env('KEYCLOAK_ALLOWED_STUDENT_GROUP'),
+        'allowed_student_group' => env('KEYCLOAK_ALLOWED_STUDENT_GROUP') ?: '/Mahasiswa',
     ],
 
 ];

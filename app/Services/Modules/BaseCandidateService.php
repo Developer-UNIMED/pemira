@@ -7,6 +7,7 @@ use App\Exceptions\VotingException;
 use App\Models\Candidate;
 use App\Repositories\Contracts\CandidateRepositoryInterface;
 use App\Repositories\Contracts\VoteRepositoryInterface;
+use App\Services\Landing\LandingDataService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -59,7 +60,7 @@ abstract class BaseCandidateService
 
         $photoPath = $photo ? $this->storePhoto($photo) : null;
 
-        return $this->repository->create([
+        $candidate = $this->repository->create([
             'election_schedule_id' => $scheduleId,
             'module_type' => $this->module()->value,
             'faculty_id' => $facultyId,
@@ -67,6 +68,10 @@ abstract class BaseCandidateService
             'nim' => $nim,
             'photo_path' => $photoPath,
         ]);
+
+        LandingDataService::clearCache();
+
+        return $candidate;
     }
 
     /**
@@ -94,7 +99,7 @@ abstract class BaseCandidateService
             $photoPath = $newPath;
         }
 
-        return $this->repository->update($candidate, [
+        $updated = $this->repository->update($candidate, [
             'election_schedule_id' => $scheduleId,
             'module_type' => $this->module()->value,
             'faculty_id' => $facultyId,
@@ -102,6 +107,10 @@ abstract class BaseCandidateService
             'nim' => $nim,
             'photo_path' => $photoPath,
         ]);
+
+        LandingDataService::clearCache();
+
+        return $updated;
     }
 
     public function delete(int $id): void
@@ -110,6 +119,7 @@ abstract class BaseCandidateService
 
         $this->deletePhoto($candidate->photo_path);
         $this->repository->delete($candidate);
+        LandingDataService::clearCache();
     }
 
     public function count(?int $scheduleId = null, ?int $facultyId = null): int
