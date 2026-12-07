@@ -32,22 +32,26 @@ class LandingDataService
      */
     public function getData(): array
     {
-        /** @var array{schedule: ?ElectionSchedule, semaCount: int, semafCount: int, facultyCount: int} $cached */
+        /** @var array{schedule: ?array<string, mixed>, semaCount: int, semafCount: int, facultyCount: int} $cached */
         $cached = Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function (): array {
             $schedule = $this->scheduleService->getActiveSchedule();
             $scheduleId = $schedule?->id;
 
             return [
-                'schedule' => $schedule,
+                'schedule' => $schedule?->getAttributes(),
                 'semaCount' => $this->semaService->count($scheduleId),
                 'semafCount' => $this->semafService->count($scheduleId),
                 'facultyCount' => $this->facultyService->listAll()->count(),
             ];
         });
 
+        $schedule = is_array($cached['schedule'])
+            ? (new ElectionSchedule)->newFromBuilder($cached['schedule'])
+            : null;
+
         // Compute open/upcoming/closed state dynamically from current clock (0 SQL queries, exact to the second)
         return [
-            'scheduleState' => $this->scheduleService->buildScheduleState($cached['schedule']),
+            'scheduleState' => $this->scheduleService->buildScheduleState($schedule),
             'semaCount' => $cached['semaCount'],
             'semafCount' => $cached['semafCount'],
             'facultyCount' => $cached['facultyCount'],
