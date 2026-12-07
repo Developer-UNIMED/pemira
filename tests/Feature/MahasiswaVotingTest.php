@@ -23,6 +23,8 @@ class MahasiswaVotingTest extends TestCase
 
     private Candidate $semaCandidate1;
 
+    private Candidate $semaFtCandidate;
+
     private Candidate $semafFmipaCandidate;
 
     private Candidate $semafFtCandidate;
@@ -47,8 +49,16 @@ class MahasiswaVotingTest extends TestCase
             'election_schedule_id' => $this->schedule->id,
             'module_type' => CandidateModule::SEMA,
             'faculty_id' => null,
-            'name' => 'Calon SEMA Universitas',
+            'name' => 'Calon SEMA FMIPA',
             'nim' => '4223250001',
+        ]);
+
+        $this->semaFtCandidate = Candidate::query()->create([
+            'election_schedule_id' => $this->schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'faculty_id' => null,
+            'name' => 'Calon SEMA FT Rahasia',
+            'nim' => '5223250004',
         ]);
 
         $this->semafFmipaCandidate = Candidate::query()->create([
@@ -76,19 +86,39 @@ class MahasiswaVotingTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_mahasiswa_only_sees_semaf_candidates_from_their_own_faculty(): void
+    public function test_mahasiswa_only_sees_sema_and_semaf_candidates_from_their_own_faculty(): void
     {
         Carbon::setTestNow('2026-12-03 10:00:00');
         $this->actingAs($this->mahasiswaFmipa);
 
+        $this->get(route('mahasiswa.dashboard'))
+            ->assertOk()
+            ->assertViewHas('summary', fn (array $summary): bool => $summary['semaCount'] === 1 && $summary['semafCount'] === 1);
+
         $this->get(route('mahasiswa.sema.index'))
             ->assertOk()
-            ->assertSee('Calon SEMA Universitas');
+            ->assertSee('Calon SEMA FMIPA')
+            ->assertDontSee('Calon SEMA FT Rahasia');
 
         $this->get(route('mahasiswa.semaf.index'))
             ->assertOk()
             ->assertSee('Calon SEMAF FMIPA')
             ->assertDontSee('Calon SEMAF FT Rahasia');
+    }
+
+    public function test_mahasiswa_sema_falls_back_to_kode_identitas_nim_prefix_when_faculty_is_not_mapped(): void
+    {
+        Carbon::setTestNow('2026-12-03 10:00:00');
+
+        $mahasiswaFtUnmapped = User::factory()->mahasiswa(null)->create([
+            'kode_identitas' => '5223259999',
+        ]);
+
+        $this->actingAs($mahasiswaFtUnmapped)
+            ->get(route('mahasiswa.sema.index'))
+            ->assertOk()
+            ->assertSee('Calon SEMA FT Rahasia')
+            ->assertDontSee('Calon SEMA FMIPA');
     }
 
     public function test_voting_is_rejected_outside_schedule_window(): void
@@ -148,10 +178,14 @@ class MahasiswaVotingTest extends TestCase
         $this->assertDatabaseCount('votes', 2);
     }
 
-    public function test_mahasiswa_cannot_vote_for_another_facultys_semaf_candidate(): void
+    public function test_mahasiswa_cannot_vote_for_another_facultys_sema_or_semaf_candidate(): void
     {
         Carbon::setTestNow('2026-12-03 11:30:00');
         $this->actingAs($this->mahasiswaFmipa);
+
+        $this->post(route('mahasiswa.sema.store'), ['candidate_id' => $this->semaFtCandidate->id])
+            ->assertRedirect(route('mahasiswa.sema.index'))
+            ->assertSessionHas('error');
 
         $this->post(route('mahasiswa.semaf.store'), ['candidate_id' => $this->semafFtCandidate->id])
             ->assertRedirect(route('mahasiswa.semaf.index'))

@@ -50,7 +50,10 @@ class VotingService
         }
 
         $voted = $this->votes->getVotedModulesMap($schedule->id, $mahasiswa->id);
-        $semaCount = $this->semaRepository->countBySchedule($schedule->id);
+        $nimPrefix = $this->resolveMahasiswaNimPrefix($mahasiswa);
+        $semaCount = $nimPrefix !== null
+            ? $this->semaRepository->countBySchedule($schedule->id, null, $nimPrefix)
+            : 0;
         $semafCount = $mahasiswa->faculty_id !== null
             ? $this->semafRepository->countBySchedule($schedule->id, $mahasiswa->faculty_id)
             : 0;
@@ -75,7 +78,13 @@ class VotingService
         }
 
         if ($module === CandidateModule::SEMA) {
-            return $this->semaRepository->getByModule($schedule->id);
+            $nimPrefix = $this->resolveMahasiswaNimPrefix($mahasiswa);
+
+            if ($nimPrefix === null) {
+                return new Collection;
+            }
+
+            return $this->semaRepository->getByModule($schedule->id, null, $nimPrefix);
         }
 
         if ($mahasiswa->faculty_id === null) {
@@ -115,6 +124,14 @@ class VotingService
             throw new VotingException('Calon tidak valid untuk jadwal pemilihan yang sedang aktif.');
         }
 
+        if ($module === CandidateModule::SEMA) {
+            $nimPrefix = $this->resolveMahasiswaNimPrefix($mahasiswa);
+
+            if ($nimPrefix === null || ! str_starts_with(trim((string) $candidate->nim), $nimPrefix)) {
+                throw new VotingException('Anda hanya dapat memilih calon SEMA dari fakultas Anda sendiri.');
+            }
+        }
+
         if ($module === CandidateModule::SEMAF) {
             if ($mahasiswa->faculty_id === null || (int) $candidate->faculty_id !== (int) $mahasiswa->faculty_id) {
                 throw new VotingException('Anda hanya dapat memilih calon SEMAF dari fakultas Anda sendiri.');
@@ -142,6 +159,25 @@ class VotingService
 
             throw $e;
         }
+    }
+
+    public function resolveMahasiswaNimPrefix(User $mahasiswa): ?string
+    {
+        if ($mahasiswa->faculty_id !== null && ! $mahasiswa->relationLoaded('faculty')) {
+            $mahasiswa->load('faculty');
+        }
+
+        $facultyPrefix = trim((string) ($mahasiswa->faculty?->nim_prefix ?? ''));
+        if ($facultyPrefix !== '') {
+            return $facultyPrefix;
+        }
+
+        $nim = trim((string) ($mahasiswa->kode_identitas ?? ''));
+        if ($nim !== '') {
+            return mb_substr($nim, 0, 1);
+        }
+
+        return null;
     }
 
     private function isUniqueConstraintViolation(QueryException $e): bool

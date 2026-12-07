@@ -11,14 +11,17 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
 {
     abstract protected function module(): CandidateModule;
 
-    public function getByModule(?int $scheduleId = null, ?int $facultyId = null): Collection
+    public function getByModule(?int $scheduleId = null, ?int $facultyId = null, ?string $nimPrefix = null): Collection
     {
+        $prefix = $nimPrefix !== null ? trim($nimPrefix) : '';
+
         return Candidate::query()
             ->with(['faculty', 'schedule'])
             ->withCount('votes')
             ->where('module_type', $this->module()->value)
             ->when($scheduleId !== null, fn ($q) => $q->where('election_schedule_id', $scheduleId))
             ->when($facultyId !== null, fn ($q) => $q->where('faculty_id', $facultyId))
+            ->when($prefix !== '', fn ($q) => $q->where('nim', 'like', addcslashes($prefix, '\\%_').'%'))
             ->orderBy('faculty_id')
             ->orderBy('name')
             ->get();
@@ -74,12 +77,15 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
         return (bool) $candidate->delete();
     }
 
-    public function countBySchedule(?int $scheduleId = null, ?int $facultyId = null): int
+    public function countBySchedule(?int $scheduleId = null, ?int $facultyId = null, ?string $nimPrefix = null): int
     {
+        $prefix = $nimPrefix !== null ? trim($nimPrefix) : '';
+
         return Candidate::query()
             ->where('module_type', $this->module()->value)
             ->when($scheduleId !== null, fn ($q) => $q->where('election_schedule_id', $scheduleId))
             ->when($facultyId !== null, fn ($q) => $q->where('faculty_id', $facultyId))
+            ->when($prefix !== '', fn ($q) => $q->where('nim', 'like', addcslashes($prefix, '\\%_').'%'))
             ->count();
     }
 

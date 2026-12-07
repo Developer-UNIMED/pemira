@@ -81,10 +81,10 @@
 
                 <h4 class="fw-bold mb-1">SEMA (Senat Mahasiswa Universitas)</h4>
                 <p class="text-muted small mb-3">
-                    Pemilihan calon individu tingkat Universitas Negeri Medan. Setiap mahasiswa berhak memberikan 1 suara.
+                    Pemilihan calon individu tingkat Universitas perwakilan Fakultas <strong>{{ $user->faculty?->code ?? '-' }}</strong>. Anda hanya melihat calon dari fakultas Anda.
                 </p>
                 <div class="small text-muted mb-4">
-                    <i class="fas fa-users me-1"></i> Jumlah Calon Tersedia: <strong>{{ $summary['semaCount'] }}</strong>
+                    <i class="fas fa-users me-1"></i> Jumlah Calon Fakultas Anda: <strong>{{ $summary['semaCount'] }}</strong>
                 </div>
             </div>
 

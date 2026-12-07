@@ -10,7 +10,7 @@ interface CandidateRepositoryInterface
     /**
      * @return Collection<int, Candidate>
      */
-    public function getByModule(?int $scheduleId = null, ?int $facultyId = null): Collection;
+    public function getByModule(?int $scheduleId = null, ?int $facultyId = null, ?string $nimPrefix = null): Collection;
 
     public function findByIdAndModule(int $id): ?Candidate;
 
@@ -34,7 +34,7 @@ interface CandidateRepositoryInterface
 
     public function delete(Candidate $candidate): bool;
 
-    public function countBySchedule(?int $scheduleId = null, ?int $facultyId = null): int;
+    public function countBySchedule(?int $scheduleId = null, ?int $facultyId = null, ?string $nimPrefix = null): int;
 
     /**
      * @return Collection<int, Candidate>

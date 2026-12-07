@@ -21,10 +21,11 @@ class SemaVoteController extends Controller
 
     public function index(Request $request): View
     {
-        $user = $request->user();
+        $user = $request->user()->load('faculty');
 
         return view('mahasiswa.voting.sema', [
             'user' => $user,
+            'nimPrefix' => $this->votingService->resolveMahasiswaNimPrefix($user),
             'candidates' => $this->votingService->getCandidatesForMahasiswa($user, CandidateModule::SEMA),
             'hasVoted' => $this->votingService->hasVoted($user, CandidateModule::SEMA),
             'scheduleState' => $this->scheduleService->getScheduleState(),

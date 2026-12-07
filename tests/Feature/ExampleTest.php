@@ -68,4 +68,30 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertViewHas('semaCount', 1);
     }
+
+    public function test_landing_page_cache_survives_serialized_database_cache_store_in_laravel_13(): void
+    {
+        config(['cache.default' => 'database']);
+
+        ElectionSchedule::query()->create([
+            'title' => 'PEMIRA SERIALIZED TEST',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        Carbon::setTestNow('2026-12-03 10:00:00');
+
+        // First hit writes serialized array to database cache
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('PEMIRA SERIALIZED TEST')
+            ->assertSee('Voting Dibuka');
+
+        // Second hit unserializes from database cache (must NOT produce __PHP_Incomplete_Class)
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('PEMIRA SERIALIZED TEST')
+            ->assertSee('Voting Dibuka');
+    }
 }
