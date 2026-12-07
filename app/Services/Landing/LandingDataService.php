@@ -32,19 +32,12 @@ class LandingDataService
      */
     public function getData(): array
     {
-<<<<<<< HEAD
-        /** @var array{schedule: ?array<string, mixed>, semaCount: int, semafCount: int, facultyCount: int} $cached */
-=======
         /** @var array{schedule: ?array{id: int, title: string, start_at: string, end_at: string, is_active: bool}, semaCount: int, semafCount: int, facultyCount: int} $cached */
->>>>>>> 90f2b63 (feat: implement mahasiswa voting features, candidate repositories, and landing services)
         $cached = Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function (): array {
             $schedule = $this->scheduleService->getActiveSchedule();
             $scheduleId = $schedule?->id;
 
             return [
-<<<<<<< HEAD
-                'schedule' => $schedule?->getAttributes(),
-=======
                 'schedule' => $schedule ? [
                     'id' => (int) $schedule->id,
                     'title' => (string) $schedule->title,
@@ -52,33 +45,20 @@ class LandingDataService
                     'end_at' => $schedule->end_at->toIso8601String(),
                     'is_active' => (bool) $schedule->is_active,
                 ] : null,
->>>>>>> 90f2b63 (feat: implement mahasiswa voting features, candidate repositories, and landing services)
                 'semaCount' => $this->semaService->count($scheduleId),
                 'semafCount' => $this->semafService->count($scheduleId),
                 'facultyCount' => $this->facultyService->listAll()->count(),
             ];
         });
 
-<<<<<<< HEAD
-        $schedule = is_array($cached['schedule'])
-            ? (new ElectionSchedule)->newFromBuilder($cached['schedule'])
-            : null;
-=======
         $schedule = $this->hydrateSchedule($cached['schedule'] ?? null);
->>>>>>> 90f2b63 (feat: implement mahasiswa voting features, candidate repositories, and landing services)
 
         // Compute open/upcoming/closed state dynamically from current clock (0 SQL queries, exact to the second)
         return [
             'scheduleState' => $this->scheduleService->buildScheduleState($schedule),
-<<<<<<< HEAD
-            'semaCount' => $cached['semaCount'],
-            'semafCount' => $cached['semafCount'],
-            'facultyCount' => $cached['facultyCount'],
-=======
             'semaCount' => (int) ($cached['semaCount'] ?? 0),
             'semafCount' => (int) ($cached['semafCount'] ?? 0),
             'facultyCount' => (int) ($cached['facultyCount'] ?? 0),
->>>>>>> 90f2b63 (feat: implement mahasiswa voting features, candidate repositories, and landing services)
         ];
     }
 
