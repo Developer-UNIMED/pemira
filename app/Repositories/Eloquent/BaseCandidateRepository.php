@@ -15,6 +15,7 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
     {
         return Candidate::query()
             ->with(['faculty', 'schedule'])
+            ->withCount('votes')
             ->where('module_type', $this->module()->value)
             ->when($scheduleId !== null, fn ($q) => $q->where('election_schedule_id', $scheduleId))
             ->when($facultyId !== null, fn ($q) => $q->where('faculty_id', $facultyId))
@@ -29,6 +30,15 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
             ->with(['faculty', 'schedule'])
             ->where('module_type', $this->module()->value)
             ->find($id);
+    }
+
+    public function findByScheduleAndNim(int $scheduleId, string $nim): ?Candidate
+    {
+        return Candidate::query()
+            ->where('module_type', $this->module()->value)
+            ->where('election_schedule_id', $scheduleId)
+            ->where('nim', $nim)
+            ->first();
     }
 
     public function existsNim(

@@ -32,7 +32,7 @@
             <div class="col">
                 <div class="candidate-card h-100 d-flex flex-column">
                     <div class="candidate-photo-wrapper">
-                        <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}">
+                        <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                     </div>
 
                     <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">

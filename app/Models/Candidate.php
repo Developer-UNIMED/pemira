@@ -62,9 +62,18 @@ class Candidate extends Model
     public function photoUrl(): string
     {
         if ($this->photo_path) {
+            if (str_starts_with($this->photo_path, 'http://') || str_starts_with($this->photo_path, 'https://')) {
+                return $this->photo_path;
+            }
+
             return asset('storage/'.$this->photo_path);
         }
 
+        return $this->fallbackAvatarUrl();
+    }
+
+    public function fallbackAvatarUrl(): string
+    {
         return AvatarGenerator::dataUri($this->name, $this->id);
     }
 }

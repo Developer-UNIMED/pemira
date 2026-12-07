@@ -82,7 +82,7 @@
                     <tr>
                         <td class="fw-semibold text-muted">{{ $index + 1 }}</td>
                         <td>
-                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb">
+                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                         </td>
                         <td>
                             <span class="badge bg-primary-subtle text-primary">{{ $faculty?->code ?? '-' }}</span>

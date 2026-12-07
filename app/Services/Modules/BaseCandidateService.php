@@ -108,10 +108,6 @@ abstract class BaseCandidateService
     {
         $candidate = $this->findOrFail($id);
 
-        if ($this->votes->hasVotesForCandidate($candidate->id)) {
-            throw new VotingException('Calon yang sudah memiliki suara masuk tidak dapat dihapus.');
-        }
-
         $this->deletePhoto($candidate->photo_path);
         $this->repository->delete($candidate);
     }
@@ -128,7 +124,11 @@ abstract class BaseCandidateService
 
     private function deletePhoto(?string $photoPath): void
     {
-        if ($photoPath && Storage::disk('public')->exists($photoPath)) {
+        if (! $photoPath || str_starts_with($photoPath, 'http://') || str_starts_with($photoPath, 'https://')) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($photoPath)) {
             Storage::disk('public')->delete($photoPath);
         }
     }

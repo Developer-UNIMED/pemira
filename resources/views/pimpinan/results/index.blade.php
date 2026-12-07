@@ -109,7 +109,7 @@
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-bold">#{{ $index + 1 }}</span>
-                                    <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb">
+                                    <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                                     <div>
                                         <div class="fw-bold text-dark">
                                             {{ $candidate->name }}
@@ -201,7 +201,7 @@
                                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
                                             <div class="d-flex align-items-center gap-3">
                                                 <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-bold">#{{ $cIndex + 1 }}</span>
-                                                <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb">
+                                                <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                                                 <div>
                                                     <div class="fw-bold text-dark">
                                                         {{ $candidate->name }}

@@ -59,6 +59,10 @@
                         <span class="sidebar-link-icon"><i class="fas fa-building-user"></i></span>
                         <span>Calon SEMAF</span>
                     </a>
+                    <a href="{{ route('admin.candidates.import.index') }}" class="sidebar-link {{ request()->routeIs('admin.candidates.import.*') ? 'active' : '' }}">
+                        <span class="sidebar-link-icon"><i class="fas fa-file-import"></i></span>
+                        <span>Import Excel Calon</span>
+                    </a>
 
                     <div class="sidebar-section-title mt-2">Pengaturan</div>
                     <a href="{{ route('admin.schedules.index') }}" class="sidebar-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}">
@@ -68,6 +72,10 @@
                     <a href="{{ route('admin.faculties.index') }}" class="sidebar-link {{ request()->routeIs('admin.faculties.*') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-building-columns"></i></span>
                         <span>Master Fakultas</span>
+                    </a>
+                    <a href="{{ route('admin.account.edit') }}" class="sidebar-link {{ request()->routeIs('admin.account.*') ? 'active' : '' }}">
+                        <span class="sidebar-link-icon"><i class="fas fa-user-gear"></i></span>
+                        <span>Pengaturan Akun</span>
                     </a>
                 @elseif ($authUser?->isPimpinan())
                     @php
@@ -104,6 +112,12 @@
                             </a>
                         </div>
                     </div>
+
+                    <div class="sidebar-section-title mt-2">Pengaturan</div>
+                    <a href="{{ route('pimpinan.account.edit') }}" class="sidebar-link {{ request()->routeIs('pimpinan.account.*') ? 'active' : '' }}">
+                        <span class="sidebar-link-icon"><i class="fas fa-user-gear"></i></span>
+                        <span>Pengaturan Akun</span>
+                    </a>
                 @elseif ($authUser?->isMahasiswa())
                     <div class="sidebar-section-title">Menu Utama</div>
                     <a href="{{ route('mahasiswa.dashboard') }}" class="sidebar-link {{ request()->routeIs('mahasiswa.dashboard') ? 'active' : '' }}">
@@ -175,6 +189,19 @@
                                     <div class="fw-bold small text-dark">{{ $authUser->name }}</div>
                                     <div class="text-muted" style="font-size: 0.75rem;">{{ $authUser->email }}</div>
                                 </li>
+                                @if ($authUser->isAdmin())
+                                    <li>
+                                        <a href="{{ route('admin.account.edit') }}" class="dropdown-item py-2">
+                                            <i class="fas fa-user-gear me-2 text-unimed"></i> Pengaturan Akun
+                                        </a>
+                                    </li>
+                                @elseif ($authUser->isPimpinan())
+                                    <li>
+                                        <a href="{{ route('pimpinan.account.edit') }}" class="dropdown-item py-2">
+                                            <i class="fas fa-user-gear me-2 text-unimed"></i> Pengaturan Akun
+                                        </a>
+                                    </li>
+                                @endif
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
@@ -229,7 +256,7 @@
             if (backdrop) backdrop.addEventListener('click', closeMobileSidebar);
         });
 
-        function confirmDelete(formId, label) {
+        function confirmDelete(formId, label, hasVotes = false) {
             Swal.fire({
                 title: 'Hapus Data?',
                 text: 'Apakah Anda yakin ingin menghapus ' + label + '? Tindakan ini tidak dapat dibatalkan.',
@@ -240,9 +267,29 @@
                 confirmButtonText: '<i class="fas fa-trash me-1"></i> Ya, Hapus',
                 cancelButtonText: 'Batal'
             }).then((result) => {
-                if (result.isConfirmed) {
-                    document.getElementById(formId).submit();
+                if (!result.isConfirmed) {
+                    return;
                 }
+
+                if (hasVotes) {
+                    Swal.fire({
+                        title: 'Konfirmasi Hapus Calon',
+                        text: 'Calon yang ingin anda hapus sudah memiliki suara, yakin ingin dihapus?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '<i class="fas fa-trash me-1"></i> Ya, Tetap Hapus',
+                        cancelButtonText: 'Batal'
+                    }).then((secondResult) => {
+                        if (secondResult.isConfirmed) {
+                            document.getElementById(formId).submit();
+                        }
+                    });
+                    return;
+                }
+
+                document.getElementById(formId).submit();
             });
         }
 

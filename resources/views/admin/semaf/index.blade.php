@@ -9,9 +9,14 @@
         <h4 class="fw-bold mb-1">Data Calon SEMAF</h4>
         <p class="text-muted small mb-0">Senat Mahasiswa Fakultas (calon individu terkelompok berdasarkan fakultas).</p>
     </div>
-    <a href="{{ route('admin.semaf.create') }}" class="btn btn-primary">
-        <i class="fas fa-plus me-1"></i> Tambah Calon SEMAF
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.candidates.import.index') }}" class="btn btn-light border text-unimed">
+            <i class="fas fa-file-excel me-1"></i> Import Excel
+        </a>
+        <a href="{{ route('admin.semaf.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Tambah Calon SEMAF
+        </a>
+    </div>
 </div>
 
 <div class="modern-card p-3 p-md-4 mb-4">

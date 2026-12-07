@@ -150,7 +150,7 @@ class AdminCrudTest extends TestCase
         $this->assertFalse($second->refresh()->is_active);
     }
 
-    public function test_cannot_delete_candidate_that_already_has_votes(): void
+    public function test_admin_can_delete_candidate_that_already_has_votes_and_ui_shows_second_confirmation_flag(): void
     {
         $admin = User::factory()->admin()->create();
         $mahasiswa = User::factory()->mahasiswa()->create();
@@ -176,12 +176,20 @@ class AdminCrudTest extends TestCase
             'voted_at' => now(),
         ]);
 
-        $this->actingAs($admin)
-            ->delete(route('admin.sema.destroy', $candidate->id))
-            ->assertRedirect(route('admin.sema.index'))
-            ->assertSessionHas('error');
+        $this->actingAs($admin);
 
-        $this->assertDatabaseHas('candidates', ['id' => $candidate->id]);
+        $this->get(route('admin.sema.index'))
+            ->assertOk()
+            ->assertSee('Calon yang ingin anda hapus sudah memiliki suara, yakin ingin dihapus?')
+            ->assertSee("confirmDelete('delete-sema-table-{$candidate->id}',", false)
+            ->assertSee(', true)', false);
+
+        $this->delete(route('admin.sema.destroy', $candidate->id))
+            ->assertRedirect(route('admin.sema.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('candidates', ['id' => $candidate->id]);
+        $this->assertDatabaseMissing('votes', ['candidate_id' => $candidate->id]);
     }
 
     public function test_admin_sema_and_semaf_pages_render_table_and_grid_views_with_local_avatars(): void

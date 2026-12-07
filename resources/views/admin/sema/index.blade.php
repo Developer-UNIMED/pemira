@@ -9,9 +9,14 @@
         <h4 class="fw-bold mb-1">Data Calon SEMA</h4>
         <p class="text-muted small mb-0">Senat Mahasiswa Universitas (calon individu tingkat universitas).</p>
     </div>
-    <a href="{{ route('admin.sema.create') }}" class="btn btn-unimed">
-        <i class="fas fa-plus me-1"></i> Tambah Calon SEMA
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.candidates.import.index') }}" class="btn btn-light border text-unimed">
+            <i class="fas fa-file-excel me-1"></i> Import Excel
+        </a>
+        <a href="{{ route('admin.sema.create') }}" class="btn btn-unimed">
+            <i class="fas fa-plus me-1"></i> Tambah Calon SEMA
+        </a>
+    </div>
 </div>
 
 <div class="modern-card p-3 p-md-4 mb-4">

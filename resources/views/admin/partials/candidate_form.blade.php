@@ -57,6 +57,8 @@
             <img id="photoPreview"
                  src="{{ $isEdit ? $candidate->photoUrl() : \App\Support\AvatarGenerator::dataUri('Calon') }}"
                  alt="Preview Foto"
+                 referrerpolicy="no-referrer"
+                 @if ($isEdit) onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';" @endif
                  class="rounded-3 border object-fit-contain bg-white"
                  style="width: 84px; height: 84px;">
             <div class="flex-grow-1">

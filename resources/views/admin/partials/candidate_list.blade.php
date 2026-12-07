@@ -34,7 +34,7 @@
                     <tr>
                         <td class="text-muted fw-semibold">{{ $index + 1 }}</td>
                         <td>
-                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb">
+                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                         </td>
                         @if ($showFaculty)
                             <td>
@@ -53,7 +53,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="button" class="btn btn-sm btn-light border text-danger"
-                                        onclick="confirmDelete('delete-{{ $moduleKey }}-table-{{ $candidate->id }}', 'Calon {{ $moduleLabel }} {{ $candidate->name }}')"
+                                        onclick="confirmDelete('delete-{{ $moduleKey }}-table-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.$candidate->name), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})"
                                         title="Hapus">
                                     <i class="fas fa-trash"></i>
                                 </button>
@@ -86,7 +86,7 @@
                 <div class="col">
                     <div class="candidate-card h-100 d-flex flex-column">
                         <div class="candidate-photo-wrapper">
-                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}">
+                            <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
                         </div>
 
                         <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
@@ -118,7 +118,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn btn-light border text-danger w-100 btn-sm py-2"
-                                            onclick="confirmDelete('delete-{{ $moduleKey }}-grid-{{ $candidate->id }}', 'Calon {{ $moduleLabel }} {{ $candidate->name }}')">
+                                            onclick="confirmDelete('delete-{{ $moduleKey }}-grid-{{ $candidate->id }}', @js('Calon '.$moduleLabel.' '.$candidate->name), {{ ($candidate->votes_count ?? 0) > 0 ? 'true' : 'false' }})">
                                         <i class="fas fa-trash me-1"></i> Hapus
                                     </button>
                                 </form>

@@ -14,6 +14,8 @@ interface CandidateRepositoryInterface
 
     public function findByIdAndModule(int $id): ?Candidate;
 
+    public function findByScheduleAndNim(int $scheduleId, string $nim): ?Candidate;
+
     public function existsNim(
         int $scheduleId,
         string $nim,
