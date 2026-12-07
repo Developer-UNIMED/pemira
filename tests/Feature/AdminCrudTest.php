@@ -242,4 +242,63 @@ class AdminCrudTest extends TestCase
             ->assertSee('view-grid-semaf', false)
             ->assertSee('Andi Wijaya');
     }
+
+    public function test_admin_can_filter_sema_candidates_by_faculty_nim_prefix(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'FMIPA UNIMED', 'nim_prefix' => '4']);
+        $ft = Faculty::query()->create(['code' => 'FT', 'name' => 'FT UNIMED', 'nim_prefix' => '5']);
+        $unprefixed = Faculty::query()->create(['code' => 'PASCA', 'name' => 'Pascasarjana', 'nim_prefix' => null]);
+
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'faculty_id' => null,
+            'name' => 'Calon SEMA FMIPA',
+            'nim' => '4223250001',
+        ]);
+
+        Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'faculty_id' => null,
+            'name' => 'Calon SEMA FT',
+            'nim' => '5223250002',
+        ]);
+
+        $this->actingAs($admin);
+
+        // No faculty filter: shows all SEMA candidates with resolved faculty labels
+        $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FMIPA')
+            ->assertSee('Calon SEMA FT')
+            ->assertSee('FMIPA')
+            ->assertSee('FT');
+
+        // Filter by FMIPA
+        $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $fmipa->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FMIPA')
+            ->assertDontSee('Calon SEMA FT');
+
+        // Filter by FT
+        $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $ft->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FT')
+            ->assertDontSee('Calon SEMA FMIPA');
+
+        // Filter by faculty without nim_prefix returns empty list
+        $this->get(route('admin.sema.index', ['schedule_id' => $schedule->id, 'faculty_id' => $unprefixed->id]))
+            ->assertOk()
+            ->assertDontSee('Calon SEMA FMIPA')
+            ->assertDontSee('Calon SEMA FT');
+    }
 }

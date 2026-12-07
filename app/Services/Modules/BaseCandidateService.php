@@ -25,9 +25,9 @@ abstract class BaseCandidateService
     /**
      * @return Collection<int, Candidate>
      */
-    public function list(?int $scheduleId = null, ?int $facultyId = null): Collection
+    public function list(?int $scheduleId = null, ?int $facultyId = null, ?string $nimPrefix = null): Collection
     {
-        return $this->repository->getByModule($scheduleId, $facultyId);
+        return $this->repository->getByModule($scheduleId, $facultyId, $nimPrefix);
     }
 
     public function findOrFail(int $id): Candidate

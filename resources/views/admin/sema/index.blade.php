@@ -21,8 +21,8 @@
 
 <div class="modern-card p-3 p-md-4 mb-4">
     <form action="{{ route('admin.sema.index') }}" method="GET" class="row g-2 align-items-end">
-        <div class="col-md-5">
-            <label for="schedule_id" class="form-label small fw-semibold text-muted mb-1">Filter Jadwal PEMIRA</label>
+        <div class="col-md-4">
+            <label for="schedule_id" class="form-label small fw-semibold text-muted mb-1">Jadwal PEMIRA</label>
             <select name="schedule_id" id="schedule_id" class="form-select">
                 @foreach ($schedules as $schedule)
                     <option value="{{ $schedule->id }}" @selected($selectedScheduleId == $schedule->id)>
@@ -31,10 +31,26 @@
                 @endforeach
             </select>
         </div>
+        <div class="col-md-4">
+            <label for="faculty_id" class="form-label small fw-semibold text-muted mb-1">Filter Fakultas (Prefix NIM)</label>
+            <select name="faculty_id" id="faculty_id" class="form-select">
+                <option value="">-- Semua Fakultas --</option>
+                @foreach ($faculties as $faculty)
+                    <option value="{{ $faculty->id }}" @selected($selectedFacultyId == $faculty->id)>
+                        {{ $faculty->code }} - {{ $faculty->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-light border">
                 <i class="fas fa-filter me-1 text-unimed"></i> Terapkan
             </button>
+            @if ($selectedFacultyId)
+                <a href="{{ route('admin.sema.index', ['schedule_id' => $selectedScheduleId]) }}" class="btn btn-light border text-muted">
+                    Reset
+                </a>
+            @endif
         </div>
     </form>
 </div>
@@ -42,7 +58,7 @@
 @include('admin.partials.candidate_list', [
     'moduleKey' => 'sema',
     'moduleLabel' => 'SEMA',
-    'showFaculty' => false,
+    'showFaculty' => true,
     'editRouteName' => 'admin.sema.edit',
     'destroyRouteName' => 'admin.sema.destroy',
     'candidates' => $candidates,
