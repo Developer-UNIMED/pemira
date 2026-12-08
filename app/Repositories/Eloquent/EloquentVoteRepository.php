@@ -61,4 +61,12 @@ class EloquentVoteRepository implements VoteRepositoryInterface
             ->where('candidate_id', $candidateId)
             ->exists();
     }
+
+    public function deleteBySchedule(int $scheduleId, ?CandidateModule $module = null): int
+    {
+        return Vote::query()
+            ->where('election_schedule_id', $scheduleId)
+            ->when($module !== null, fn ($q) => $q->where('module_type', $module->value))
+            ->delete();
+    }
 }

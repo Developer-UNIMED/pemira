@@ -24,4 +24,6 @@ interface VoteRepositoryInterface
     public function countDistinctVoters(int $scheduleId): int;
 
     public function hasVotesForCandidate(int $candidateId): bool;
+
+    public function deleteBySchedule(int $scheduleId, ?CandidateModule $module = null): int;
 }

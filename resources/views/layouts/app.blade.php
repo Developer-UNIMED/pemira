@@ -98,6 +98,10 @@
                         <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
                         <span>Jadwal Voting</span>
                     </a>
+                    <a href="{{ route('admin.vote-reset.index') }}" class="sidebar-link {{ request()->routeIs('admin.vote-reset.*') ? 'active' : '' }}">
+                        <span class="sidebar-link-icon"><i class="fas fa-rotate-left"></i></span>
+                        <span>Reset Suara Voting</span>
+                    </a>
                     <a href="{{ route('admin.faculties.index') }}" class="sidebar-link {{ request()->routeIs('admin.faculties.*') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-building-columns"></i></span>
                         <span>Master Fakultas</span>

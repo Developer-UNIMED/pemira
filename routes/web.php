@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FacultyController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SemaController;
 use App\Http\Controllers\Admin\SemafController;
+use App\Http\Controllers\Admin\VoteResetController;
 use App\Http\Controllers\Admin\VotingReportController;
 use App\Http\Controllers\Auth\KeycloakAuthController;
 use App\Http\Controllers\Auth\StaffLoginController;
@@ -54,6 +55,9 @@ Route::prefix('admin')
         Route::resource('schedules', ScheduleController::class)->except(['show']);
         Route::patch('schedules/{schedule}/activate', [ScheduleController::class, 'activate'])
             ->name('schedules.activate');
+
+        Route::get('/reset-voting', [VoteResetController::class, 'index'])->name('vote-reset.index');
+        Route::delete('/reset-voting', [VoteResetController::class, 'destroy'])->name('vote-reset.destroy');
 
         Route::resource('faculties', FacultyController::class)->except(['show']);
 
