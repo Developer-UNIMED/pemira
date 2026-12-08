@@ -20,7 +20,7 @@
 
 <div class="modern-card p-3 p-md-4 mb-4">
     <form action="{{ route('admin.voting.sema') }}" method="GET" class="row g-2 align-items-end">
-        <div class="col-md-5">
+        <div class="col-md-4">
             <label for="schedule_id" class="form-label small fw-semibold text-muted mb-1">Jadwal Pemilihan</label>
             <select name="schedule_id" id="schedule_id" class="form-select">
                 @foreach ($schedules as $schedule)
@@ -30,10 +30,26 @@
                 @endforeach
             </select>
         </div>
+        <div class="col-md-4">
+            <label for="faculty_id" class="form-label small fw-semibold text-muted mb-1">Filter Fakultas (Prefix NIM)</label>
+            <select name="faculty_id" id="faculty_id" class="form-select">
+                <option value="">-- Semua Fakultas --</option>
+                @foreach ($faculties as $faculty)
+                    <option value="{{ $faculty->id }}" @selected($selectedFacultyId == $faculty->id)>
+                        {{ $faculty->code }} - {{ $faculty->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-light border">
                 <i class="fas fa-filter me-1 text-unimed"></i> Terapkan
             </button>
+            @if ($selectedFacultyId)
+                <a href="{{ route('admin.voting.sema', ['schedule_id' => $selectedSchedule?->id]) }}" class="btn btn-light border text-muted">
+                    Reset
+                </a>
+            @endif
         </div>
         <div class="col-md text-md-end">
             <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fs-6">
@@ -50,6 +66,7 @@
                 <tr>
                     <th style="width: 60px;">No</th>
                     <th style="width: 70px;">Foto</th>
+                    <th>Fakultas</th>
                     <th>Nama Calon</th>
                     <th>NIM</th>
                     <th class="text-end">Jumlah Pemilih</th>
@@ -58,11 +75,18 @@
             </thead>
             <tbody>
                 @foreach ($candidates as $index => $row)
-                    @php $candidate = $row['candidate']; @endphp
+                    @php
+                        $candidate = $row['candidate'];
+                        $faculty = $row['faculty'] ?? null;
+                    @endphp
                     <tr>
                         <td class="fw-semibold text-muted">{{ $index + 1 }}</td>
                         <td>
                             <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="table-thumb" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{ $candidate->fallbackAvatarUrl() }}';">
+                        </td>
+                        <td>
+                            <span class="badge bg-success-subtle text-success">{{ $faculty?->code ?? '-' }}</span>
+                            <div class="small text-muted">{{ $faculty?->name ?? '-' }}</div>
                         </td>
                         <td class="fw-semibold text-dark">{{ $candidate->name }}</td>
                         <td><span class="badge bg-light text-dark border fw-medium">{{ $candidate->nim }}</span></td>
@@ -92,13 +116,13 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     new DataTable('#tableHasilSema', {
-        order: [[4, 'desc']],
+        order: [[5, 'desc']],
         pageLength: 10,
         columnDefs: [
             { orderable: false, targets: [1] }
         ],
         language: {
-            search: 'Cari calon:',
+            search: 'Cari calon / fakultas:',
             lengthMenu: 'Tampilkan _MENU_ data',
             info: 'Menampilkan _START_ - _END_ dari _TOTAL_ calon',
             infoEmpty: 'Belum ada data calon SEMA',

@@ -263,6 +263,88 @@ class AdminVotingResultTest extends TestCase
         }
     }
 
+    public function test_admin_hasil_sema_can_be_filtered_by_faculty_nim_prefix(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $fmipa = Faculty::query()->create(['code' => 'FMIPA', 'name' => 'Fakultas MIPA', 'nim_prefix' => '4']);
+        $ft = Faculty::query()->create(['code' => 'FT', 'name' => 'Fakultas Teknik', 'nim_prefix' => '5']);
+        $unprefixed = Faculty::query()->create(['code' => 'PASCA', 'name' => 'Pascasarjana', 'nim_prefix' => null]);
+
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'PEMIRA UNIMED 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $semaFmipa = Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'faculty_id' => null,
+            'name' => 'Calon SEMA FMIPA',
+            'nim' => '4223250001',
+        ]);
+
+        $semaFt = Candidate::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'module_type' => CandidateModule::SEMA,
+            'faculty_id' => null,
+            'name' => 'Calon SEMA FT',
+            'nim' => '5223250002',
+        ]);
+
+        $voter1 = User::factory()->mahasiswa($fmipa->id)->create();
+        $voter2 = User::factory()->mahasiswa($ft->id)->create();
+
+        Vote::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'user_id' => $voter1->id,
+            'candidate_id' => $semaFmipa->id,
+            'module_type' => CandidateModule::SEMA,
+            'voted_at' => now(),
+        ]);
+
+        Vote::query()->create([
+            'election_schedule_id' => $schedule->id,
+            'user_id' => $voter2->id,
+            'candidate_id' => $semaFt->id,
+            'module_type' => CandidateModule::SEMA,
+            'voted_at' => now(),
+        ]);
+
+        $this->actingAs($admin);
+
+        // Unfiltered shows both faculties and total 2 votes
+        $this->get(route('admin.voting.sema', ['schedule_id' => $schedule->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FMIPA')
+            ->assertSee('Calon SEMA FT')
+            ->assertSee('FMIPA')
+            ->assertSee('FT')
+            ->assertViewHas('total_votes', 2);
+
+        // Filter FMIPA shows only FMIPA candidate and total 1 vote
+        $this->get(route('admin.voting.sema', ['schedule_id' => $schedule->id, 'faculty_id' => $fmipa->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FMIPA')
+            ->assertDontSee('Calon SEMA FT')
+            ->assertViewHas('total_votes', 1);
+
+        // Filter FT shows only FT candidate and total 1 vote
+        $this->get(route('admin.voting.sema', ['schedule_id' => $schedule->id, 'faculty_id' => $ft->id]))
+            ->assertOk()
+            ->assertSee('Calon SEMA FT')
+            ->assertDontSee('Calon SEMA FMIPA')
+            ->assertViewHas('total_votes', 1);
+
+        // Filter faculty without nim_prefix returns empty result
+        $this->get(route('admin.voting.sema', ['schedule_id' => $schedule->id, 'faculty_id' => $unprefixed->id]))
+            ->assertOk()
+            ->assertDontSee('Calon SEMA FMIPA')
+            ->assertDontSee('Calon SEMA FT')
+            ->assertViewHas('total_votes', 0);
+    }
+
     public function test_mahasiswa_is_blocked_from_admin_hasil_voting_routes(): void
     {
         $mahasiswa = User::factory()->mahasiswa()->create();

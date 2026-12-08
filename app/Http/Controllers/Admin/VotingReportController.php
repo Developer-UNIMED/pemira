@@ -20,8 +20,9 @@ class VotingReportController extends Controller
     public function sema(Request $request): View
     {
         $scheduleId = $request->filled('schedule_id') ? $request->integer('schedule_id') : null;
+        $facultyId = $request->filled('faculty_id') ? $request->integer('faculty_id') : null;
 
-        return view('admin.voting.sema', $this->resultService->getSemaReport($scheduleId));
+        return view('admin.voting.sema', $this->resultService->getSemaReport($scheduleId, $facultyId));
     }
 
     public function semaf(Request $request): View

@@ -89,8 +89,10 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
             ->count();
     }
 
-    public function getWithVoteCounts(int $scheduleId, ?int $facultyId = null): Collection
+    public function getWithVoteCounts(int $scheduleId, ?int $facultyId = null, ?string $nimPrefix = null): Collection
     {
+        $prefix = $nimPrefix !== null ? trim($nimPrefix) : '';
+
         return Candidate::query()
             ->with(['faculty'])
             ->withCount([
@@ -99,6 +101,7 @@ abstract class BaseCandidateRepository implements CandidateRepositoryInterface
             ->where('module_type', $this->module()->value)
             ->where('election_schedule_id', $scheduleId)
             ->when($facultyId !== null, fn ($q) => $q->where('faculty_id', $facultyId))
+            ->when($prefix !== '', fn ($q) => $q->where('nim', 'like', addcslashes($prefix, '\\%_').'%'))
             ->orderByDesc('votes_count')
             ->orderBy('name')
             ->get();

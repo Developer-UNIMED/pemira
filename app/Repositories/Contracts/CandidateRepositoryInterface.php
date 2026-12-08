@@ -39,5 +39,5 @@ interface CandidateRepositoryInterface
     /**
      * @return Collection<int, Candidate>
      */
-    public function getWithVoteCounts(int $scheduleId, ?int $facultyId = null): Collection;
+    public function getWithVoteCounts(int $scheduleId, ?int $facultyId = null, ?string $nimPrefix = null): Collection;
 }

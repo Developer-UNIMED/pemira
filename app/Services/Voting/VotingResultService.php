@@ -103,32 +103,81 @@ class VotingResultService
      * @return array{
      *     schedules: \Illuminate\Database\Eloquent\Collection<int, ElectionSchedule>,
      *     selectedSchedule: ?ElectionSchedule,
+     *     faculties: \Illuminate\Database\Eloquent\Collection<int, Faculty>,
+     *     selectedFacultyId: ?int,
      *     total_votes: int,
      *     candidates: array<int, array<string, mixed>>
      * }
      */
-    public function getSemaReport(?int $scheduleId = null): array
+    public function getSemaReport(?int $scheduleId = null, ?int $facultyId = null): array
     {
         $allSchedules = $this->schedules->allOrdered();
+        $allFaculties = $this->faculties->all();
         $selectedSchedule = $this->resolveSchedule($scheduleId);
 
         if (! $selectedSchedule) {
             return [
                 'schedules' => $allSchedules,
                 'selectedSchedule' => null,
+                'faculties' => $allFaculties,
+                'selectedFacultyId' => $facultyId,
                 'total_votes' => 0,
                 'candidates' => [],
             ];
         }
 
-        $semaCandidates = $this->semaRepository->getWithVoteCounts($selectedSchedule->id);
+        $nimPrefix = null;
+        if ($facultyId !== null) {
+            /** @var ?Faculty $selectedFaculty */
+            $selectedFaculty = $allFaculties->firstWhere('id', $facultyId);
+            $prefix = trim((string) ($selectedFaculty?->nim_prefix ?? ''));
+
+            if ($prefix === '') {
+                return [
+                    'schedules' => $allSchedules,
+                    'selectedSchedule' => $selectedSchedule,
+                    'faculties' => $allFaculties,
+                    'selectedFacultyId' => $facultyId,
+                    'total_votes' => 0,
+                    'candidates' => [],
+                ];
+            }
+
+            $nimPrefix = $prefix;
+        }
+
+        $semaCandidates = $this->semaRepository->getWithVoteCounts($selectedSchedule->id, null, $nimPrefix);
         $totalSemaVotes = (int) $semaCandidates->sum('votes_count');
+
+        $prefixMap = $allFaculties
+            ->filter(fn (Faculty $faculty): bool => trim((string) $faculty->nim_prefix) !== '')
+            ->sortByDesc(fn (Faculty $faculty): int => mb_strlen(trim((string) $faculty->nim_prefix)))
+            ->values();
+
+        $rows = $semaCandidates->map(function (Candidate $candidate) use ($totalSemaVotes, $prefixMap): array {
+            $votesCount = (int) $candidate->votes_count;
+            $nim = trim((string) $candidate->nim);
+            $resolvedFaculty = $candidate->faculty ?? $prefixMap->first(
+                fn (Faculty $faculty): bool => str_starts_with($nim, trim((string) $faculty->nim_prefix))
+            );
+
+            return [
+                'candidate' => $candidate,
+                'faculty' => $resolvedFaculty,
+                'votes_count' => $votesCount,
+                'percentage' => $totalSemaVotes > 0
+                    ? round(($votesCount / $totalSemaVotes) * 100, 2)
+                    : 0.0,
+            ];
+        })->values()->all();
 
         return [
             'schedules' => $allSchedules,
             'selectedSchedule' => $selectedSchedule,
+            'faculties' => $allFaculties,
+            'selectedFacultyId' => $facultyId,
             'total_votes' => $totalSemaVotes,
-            'candidates' => $this->mapCandidatesWithPercentage($semaCandidates, $totalSemaVotes),
+            'candidates' => $rows,
         ];
     }
 
