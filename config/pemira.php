@@ -15,4 +15,20 @@ return [
         env('PEMIRA_VOTE_RESET_ENABLED', false),
         FILTER_VALIDATE_BOOLEAN
     ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Menu Pengaturan Akses Login Mahasiswa (Admin)
+    |--------------------------------------------------------------------------
+    |
+    | Disembunyikan secara default agar akses login mahasiswa selalu berjalan
+    | otomatis mengikuti jadwal aktif (nonaktif bila tidak ada jadwal / selesai,
+    | aktif saat jadwal upcoming atau berlangsung). Ubah ke true di .env hanya
+    | jika panitia perlu override manual.
+    |
+    */
+    'student_login_menu_enabled' => filter_var(
+        env('PEMIRA_STUDENT_LOGIN_MENU_ENABLED', false),
+        FILTER_VALIDATE_BOOLEAN
+    ),
 ];

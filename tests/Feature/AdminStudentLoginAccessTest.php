@@ -97,8 +97,30 @@ class AdminStudentLoginAccessTest extends TestCase
         $this->get(route('login'))->assertOk();
     }
 
+    public function test_student_login_settings_menu_is_hidden_and_returns_404_by_default(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Akses Login Mahasiswa');
+
+        $this->actingAs($admin)
+            ->get(route('admin.student-login.edit'))
+            ->assertNotFound();
+
+        $this->actingAs($admin)
+            ->put(route('admin.student-login.update'), [
+                'mode' => StudentLoginAccessService::MODE_FORCE_OPEN,
+            ])
+            ->assertNotFound();
+    }
+
     public function test_admin_can_control_student_login_access_modes_and_upcoming_option(): void
     {
+        config(['pemira.student_login_menu_enabled' => true]);
+
         $admin = User::factory()->admin()->create();
 
         ElectionSchedule::query()->create([
@@ -177,6 +199,8 @@ class AdminStudentLoginAccessTest extends TestCase
 
     public function test_mahasiswa_cannot_access_admin_student_login_settings(): void
     {
+        config(['pemira.student_login_menu_enabled' => true]);
+
         $mahasiswa = User::factory()->mahasiswa()->create();
 
         $this->actingAs($mahasiswa)

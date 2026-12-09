@@ -98,10 +98,12 @@
                         <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
                         <span>Jadwal Voting</span>
                     </a>
-                    <a href="{{ route('admin.student-login.edit') }}" class="sidebar-link {{ request()->routeIs('admin.student-login.*') ? 'active' : '' }}">
-                        <span class="sidebar-link-icon"><i class="fas fa-user-lock"></i></span>
-                        <span>Akses Login Mahasiswa</span>
-                    </a>
+                    @if (config('pemira.student_login_menu_enabled'))
+                        <a href="{{ route('admin.student-login.edit') }}" class="sidebar-link {{ request()->routeIs('admin.student-login.*') ? 'active' : '' }}">
+                            <span class="sidebar-link-icon"><i class="fas fa-user-lock"></i></span>
+                            <span>Akses Login Mahasiswa</span>
+                        </a>
+                    @endif
                     @if (config('pemira.vote_reset_enabled'))
                         <a href="{{ route('admin.vote-reset.index') }}" class="sidebar-link {{ request()->routeIs('admin.vote-reset.*') ? 'active' : '' }}">
                             <span class="sidebar-link-icon"><i class="fas fa-rotate-left"></i></span>

@@ -18,6 +18,8 @@ class StudentLoginAccessController extends Controller
 
     public function edit(): View
     {
+        abort_unless((bool) config('pemira.student_login_menu_enabled', false), 404);
+
         $scheduleState = $this->scheduleService->getScheduleState();
         $settings = $this->studentLoginAccess->getSettings();
         $loginState = $this->studentLoginAccess->resolveState($scheduleState);
@@ -31,6 +33,8 @@ class StudentLoginAccessController extends Controller
 
     public function update(UpdateStudentLoginAccessRequest $request): RedirectResponse
     {
+        abort_unless((bool) config('pemira.student_login_menu_enabled', false), 404);
+
         $payload = [
             'mode' => (string) $request->validated('mode'),
             'closed_message' => $request->validated('closed_message'),

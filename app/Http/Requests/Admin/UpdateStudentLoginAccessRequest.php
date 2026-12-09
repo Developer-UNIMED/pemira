@@ -10,6 +10,8 @@ class UpdateStudentLoginAccessRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        abort_unless((bool) config('pemira.student_login_menu_enabled', false), 404);
+
         return (bool) $this->user()?->isAdmin();
     }
 
