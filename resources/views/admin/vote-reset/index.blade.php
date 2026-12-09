@@ -24,9 +24,11 @@
         <h4 class="fw-bold mb-1">Reset Suara Voting</h4>
         <p class="text-muted small mb-0">Hapus data suara masuk pada jadwal voting tertentu agar proses pemilihan dapat dimulai ulang dari nol.</p>
     </div>
-    <a href="{{ route('admin.schedules.index') }}" class="btn btn-light border">
-        <i class="fas fa-calendar-alt me-1 text-unimed"></i> Kelola Jadwal Voting
-    </a>
+    @if (config('pemira.schedule_menu_enabled'))
+        <a href="{{ route('admin.schedules.index') }}" class="btn btn-light border">
+            <i class="fas fa-calendar-alt me-1 text-unimed"></i> Kelola Jadwal Voting
+        </a>
+    @endif
 </div>
 
 <div class="modern-card p-3 p-md-4 mb-4 border-start border-4 border-danger">

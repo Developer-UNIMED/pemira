@@ -118,8 +118,51 @@ class AdminCrudTest extends TestCase
         ])->assertSessionHasErrors('nim');
     }
 
+    public function test_schedule_module_is_hidden_and_returns_404_by_default(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $schedule = ElectionSchedule::query()->create([
+            'title' => 'Jadwal Terkunci',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Jadwal Voting')
+            ->assertDontSee('Atur Jadwal');
+
+        $this->get(route('admin.schedules.index'))->assertNotFound();
+        $this->get(route('admin.schedules.create'))->assertNotFound();
+        $this->post(route('admin.schedules.store'), [
+            'title' => 'Jadwal Ilegal',
+            'start_at' => '2026-12-04 09:00:00',
+            'end_at' => '2026-12-04 17:00:00',
+            'is_active' => 1,
+        ])->assertNotFound();
+        $this->get(route('admin.schedules.edit', $schedule->id))->assertNotFound();
+        $this->put(route('admin.schedules.update', $schedule->id), [
+            'title' => 'Jadwal Diubah Ilegal',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 23:00:00',
+            'is_active' => 1,
+        ])->assertNotFound();
+        $this->patch(route('admin.schedules.activate', $schedule->id))->assertNotFound();
+        $this->delete(route('admin.schedules.destroy', $schedule->id))->assertNotFound();
+
+        $this->assertDatabaseHas('election_schedules', [
+            'id' => $schedule->id,
+            'title' => 'Jadwal Terkunci',
+        ]);
+    }
+
     public function test_admin_can_manage_global_schedules_with_single_active_enforcement(): void
     {
+        config(['pemira.schedule_menu_enabled' => true]);
+
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin);
 

@@ -17,6 +17,8 @@ class ScheduleController extends Controller
 
     public function index(): View
     {
+        $this->ensureScheduleMenuEnabled();
+
         return view('admin.schedules.index', [
             'schedules' => $this->scheduleService->listAll(),
         ]);
@@ -24,11 +26,15 @@ class ScheduleController extends Controller
 
     public function create(): View
     {
+        $this->ensureScheduleMenuEnabled();
+
         return view('admin.schedules.create');
     }
 
     public function store(ScheduleRequest $request): RedirectResponse
     {
+        $this->ensureScheduleMenuEnabled();
+
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
@@ -41,6 +47,8 @@ class ScheduleController extends Controller
 
     public function edit(int $schedule): View
     {
+        $this->ensureScheduleMenuEnabled();
+
         return view('admin.schedules.edit', [
             'schedule' => $this->scheduleService->findOrFail($schedule),
         ]);
@@ -48,6 +56,8 @@ class ScheduleController extends Controller
 
     public function update(ScheduleRequest $request, int $schedule): RedirectResponse
     {
+        $this->ensureScheduleMenuEnabled();
+
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
@@ -60,6 +70,8 @@ class ScheduleController extends Controller
 
     public function activate(int $schedule): RedirectResponse
     {
+        $this->ensureScheduleMenuEnabled();
+
         $this->scheduleService->activate($schedule);
 
         return redirect()
@@ -69,6 +81,8 @@ class ScheduleController extends Controller
 
     public function destroy(int $schedule): RedirectResponse
     {
+        $this->ensureScheduleMenuEnabled();
+
         try {
             $this->scheduleService->delete($schedule);
 
@@ -80,5 +94,10 @@ class ScheduleController extends Controller
                 ->route('admin.schedules.index')
                 ->with('error', $e->getMessage());
         }
+    }
+
+    private function ensureScheduleMenuEnabled(): void
+    {
+        abort_unless((bool) config('pemira.schedule_menu_enabled', false), 404);
     }
 }

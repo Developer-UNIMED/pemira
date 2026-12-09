@@ -21,9 +21,11 @@
                 <a href="{{ route('admin.semaf.create') }}" class="btn btn-light">
                     <i class="fas fa-plus me-1"></i> Tambah Calon SEMAF
                 </a>
-                <a href="{{ route('admin.schedules.index') }}" class="btn btn-outline-light">
-                    <i class="fas fa-calendar-check me-1"></i> Atur Jadwal
-                </a>
+                @if (config('pemira.schedule_menu_enabled'))
+                    <a href="{{ route('admin.schedules.index') }}" class="btn btn-outline-light">
+                        <i class="fas fa-calendar-check me-1"></i> Atur Jadwal
+                    </a>
+                @endif
             </div>
         </div>
         <div class="col-lg-4">

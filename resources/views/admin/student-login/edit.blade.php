@@ -16,9 +16,11 @@
         <h4 class="fw-bold mb-1">Akses Login Mahasiswa</h4>
         <p class="text-muted small mb-0">Atur apakah tombol dan route login SSO mahasiswa aktif otomatis mengikuti jadwal voting atau dikontrol manual.</p>
     </div>
-    <a href="{{ route('admin.schedules.index') }}" class="btn btn-light border">
-        <i class="fas fa-calendar-alt me-1 text-unimed"></i> Kelola Jadwal Voting
-    </a>
+    @if (config('pemira.schedule_menu_enabled'))
+        <a href="{{ route('admin.schedules.index') }}" class="btn btn-light border">
+            <i class="fas fa-calendar-alt me-1 text-unimed"></i> Kelola Jadwal Voting
+        </a>
+    @endif
 </div>
 
 <div class="modern-card p-4 mb-4 border-start border-4 {{ $loginState['is_enabled'] ? 'border-success' : 'border-danger' }}">

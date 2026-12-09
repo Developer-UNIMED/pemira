@@ -94,10 +94,12 @@
                     </div>
 
                     <div class="sidebar-section-title mt-2">Pengaturan</div>
-                    <a href="{{ route('admin.schedules.index') }}" class="sidebar-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}">
-                        <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
-                        <span>Jadwal Voting</span>
-                    </a>
+                    @if (config('pemira.schedule_menu_enabled'))
+                        <a href="{{ route('admin.schedules.index') }}" class="sidebar-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}">
+                            <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
+                            <span>Jadwal Voting</span>
+                        </a>
+                    @endif
                     @if (config('pemira.student_login_menu_enabled'))
                         <a href="{{ route('admin.student-login.edit') }}" class="sidebar-link {{ request()->routeIs('admin.student-login.*') ? 'active' : '' }}">
                             <span class="sidebar-link-icon"><i class="fas fa-user-lock"></i></span>

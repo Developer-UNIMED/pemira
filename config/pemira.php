@@ -31,4 +31,20 @@ return [
         env('PEMIRA_STUDENT_LOGIN_MENU_ENABLED', false),
         FILTER_VALIDATE_BOOLEAN
     ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Menu Pengaturan Jadwal Voting Global (Admin)
+    |--------------------------------------------------------------------------
+    |
+    | Disembunyikan & dikunci secara default agar jadwal pemilihan (jam mulai,
+    | jam selesai, maupun aktivasi jadwal) tidak dapat dimanipulasi selama
+    | pemilihan berlangsung. Ubah PEMIRA_SCHEDULE_MENU_ENABLED=true di .env
+    | hanya saat panitia resmi perlu menyiapkan atau mengubah jadwal.
+    |
+    */
+    'schedule_menu_enabled' => filter_var(
+        env('PEMIRA_SCHEDULE_MENU_ENABLED', false),
+        FILTER_VALIDATE_BOOLEAN
+    ),
 ];

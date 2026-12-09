@@ -8,7 +8,9 @@ class ScheduleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        abort_unless((bool) config('pemira.schedule_menu_enabled', false), 404);
+
+        return (bool) $this->user()?->isAdmin();
     }
 
     /**
