@@ -15,6 +15,8 @@
     @php
         $schedule = $scheduleState['schedule'];
         $authUser = auth()->user();
+        $studentLoginEnabled = (bool) ($studentLoginState['is_enabled'] ?? false);
+        $studentLoginReason = (string) ($studentLoginState['reason'] ?? '');
     @endphp
 
     {{-- NAVBAR --}}
@@ -47,10 +49,14 @@
                         <a href="{{ route($authUser->role->dashboardRoute()) }}" class="btn btn-unimed px-4">
                             <i class="fas fa-gauge-high me-1"></i> Ke Dashboard
                         </a>
-                    @else
+                    @elseif ($studentLoginEnabled)
                         <a href="{{ route('auth.keycloak.redirect') }}" class="btn btn-unimed px-4">
                             <i class="fas fa-right-to-bracket me-1"></i> Login Mahasiswa (SSO)
                         </a>
+                    @else
+                        <button type="button" class="btn btn-secondary px-4 opacity-75" disabled aria-disabled="true" title="{{ $studentLoginReason }}">
+                            <i class="fas fa-lock me-1"></i> Login Mahasiswa Ditutup
+                        </button>
                     @endif
                 </div>
             </div>
@@ -60,6 +66,15 @@
     {{-- HERO SECTION --}}
     <section id="beranda" class="py-5 py-lg-6">
         <div class="container py-lg-4">
+            @if (session('error'))
+                <div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center gap-3 mb-4" role="alert">
+                    <span class="icon-box icon-box-amber flex-shrink-0" style="width: 38px; height: 38px; font-size: 0.95rem;">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <div class="small fw-medium text-dark">{{ session('error') }}</div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
             <div class="row align-items-center g-5">
                 <div class="col-lg-7">
                     <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold" style="background-color: #ecfdf5; color: #108a5d; border: 1px solid #d1fae5;">
@@ -74,20 +89,32 @@
                         Saatnya berpartisipasi aktif dalam demokrasi kampus! Pilih wakil legislatif mahasiswa terbaik di tingkat Universitas (<strong>SEMA</strong>) dan Fakultas (<strong>SEMAF</strong>) secara cepat, rahasia, dan transparan dari mana saja.
                     </p>
 
-                    <div class="d-flex flex-wrap gap-3 mb-4">
+                    <div class="d-flex flex-wrap gap-3 mb-3">
                         @if ($authUser)
                             <a href="{{ route($authUser->role->dashboardRoute()) }}" class="btn btn-unimed btn-lg px-4 py-3 shadow-sm">
                                 <i class="fas fa-vote-yea me-2"></i>Lanjutkan ke Dashboard
                             </a>
-                        @else
+                        @elseif ($studentLoginEnabled)
                             <a href="{{ route('auth.keycloak.redirect') }}" class="btn btn-unimed btn-lg px-4 py-3 shadow-sm">
                                 <i class="fas fa-right-to-bracket me-2"></i>Mulai Voting via SSO UNIMED
                             </a>
+                        @else
+                            <button type="button" class="btn btn-secondary btn-lg px-4 py-3 opacity-75" disabled aria-disabled="true" title="{{ $studentLoginReason }}">
+                                <i class="fas fa-lock me-2"></i>Login Mahasiswa Ditutup
+                            </button>
                         @endif
                         <a href="#tentang-lembaga" class="btn btn-light border btn-lg px-4 py-3">
                             <i class="fas fa-circle-info me-2 text-unimed"></i>Kenali SEMA &amp; SEMAF
                         </a>
                     </div>
+
+                    @if (! $authUser && ! $studentLoginEnabled && $studentLoginReason !== '')
+                        <div class="small text-muted mb-4">
+                            <i class="fas fa-circle-info text-warning me-1"></i>{{ $studentLoginReason }}
+                        </div>
+                    @else
+                        <div class="mb-2"></div>
+                    @endif
 
                     <div class="d-flex flex-wrap gap-4 small text-muted pt-2">
                         <div><i class="fas fa-shield-halved text-unimed me-1"></i> SSO Resmi UNIMED</div>
@@ -323,10 +350,17 @@
                     <a href="{{ route($authUser->role->dashboardRoute()) }}" class="btn btn-unimed btn-lg px-5">
                         <i class="fas fa-arrow-right me-2"></i>Buka Bilik Suara
                     </a>
-                @else
+                @elseif ($studentLoginEnabled)
                     <a href="{{ route('auth.keycloak.redirect') }}" class="btn btn-unimed btn-lg px-5">
                         <i class="fas fa-right-to-bracket me-2"></i>Login Mahasiswa (SSO UNIMED)
                     </a>
+                @else
+                    <button type="button" class="btn btn-secondary btn-lg px-5 opacity-75" disabled aria-disabled="true" title="{{ $studentLoginReason }}">
+                        <i class="fas fa-lock me-2"></i>Login Mahasiswa Ditutup
+                    </button>
+                    @if ($studentLoginReason !== '')
+                        <p class="small text-muted mt-3 mb-0">{{ $studentLoginReason }}</p>
+                    @endif
                 @endif
             </div>
         </div>
@@ -343,6 +377,10 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @if (session('error') || session('success'))
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        @include('partials.sweetalert')
+    @endif
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const el = document.getElementById('landing-countdown');

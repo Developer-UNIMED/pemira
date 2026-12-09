@@ -20,6 +20,8 @@ class VoteResetController extends Controller
 
     public function index(Request $request): View
     {
+        abort_unless((bool) config('pemira.vote_reset_enabled', false), 404);
+
         $scheduleRows = $this->voteResetService->getSchedulesWithStats();
         $selectedScheduleId = $request->filled('schedule_id')
             ? $request->integer('schedule_id')
@@ -33,6 +35,8 @@ class VoteResetController extends Controller
 
     public function destroy(ResetVotesRequest $request): RedirectResponse
     {
+        abort_unless((bool) config('pemira.vote_reset_enabled', false), 404);
+
         $scheduleId = $request->integer('election_schedule_id');
         $scope = (string) $request->validated('scope');
 

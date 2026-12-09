@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStudentLoginEnabled;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\EnsureVotingIsOpen;
 use Illuminate\Foundation\Application;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserRole::class,
             'voting.open' => EnsureVotingIsOpen::class,
+            'student.login.enabled' => EnsureStudentLoginEnabled::class,
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {

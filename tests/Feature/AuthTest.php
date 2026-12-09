@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\ElectionSchedule;
 use App\Models\Faculty;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteTwoUser;
@@ -14,6 +16,24 @@ use Tests\TestCase;
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function createOpenSchedule(): ElectionSchedule
+    {
+        Carbon::setTestNow('2026-12-03 10:00:00');
+
+        return ElectionSchedule::query()->create([
+            'title' => 'PEMIRA UNIMED 2026',
+            'start_at' => '2026-12-03 09:00:00',
+            'end_at' => '2026-12-03 17:00:00',
+            'is_active' => true,
+        ]);
+    }
 
     public function test_admin_can_login_via_administrator_route_without_sweetalert_flash(): void
     {
@@ -44,6 +64,8 @@ class AuthTest extends TestCase
 
     public function test_student_login_page_hides_administrator_login_form(): void
     {
+        $this->createOpenSchedule();
+
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Login Mahasiswa (SSO UNIMED)')
@@ -77,6 +99,8 @@ class AuthTest extends TestCase
 
     public function test_mahasiswa_can_login_via_keycloak_sso_without_sweetalert_flash(): void
     {
+        $this->createOpenSchedule();
+
         $fmipa = Faculty::query()->create([
             'code' => 'FMIPA',
             'name' => 'Fakultas Matematika dan Ilmu Pengetahuan Alam',
@@ -127,6 +151,8 @@ class AuthTest extends TestCase
 
     public function test_pegawai_or_non_mahasiswa_sso_group_is_rejected_on_keycloak_callback(): void
     {
+        $this->createOpenSchedule();
+
         $socialiteUser = (new SocialiteTwoUser)->setRaw([
             'sub' => 'kc-sub-pegawai-001',
             'kode_identitas' => '198501012010121001',
@@ -151,6 +177,8 @@ class AuthTest extends TestCase
 
     public function test_admin_account_cannot_be_hijacked_via_keycloak_callback(): void
     {
+        $this->createOpenSchedule();
+
         User::factory()->admin()->create([
             'email' => 'admin@unimed.ac.id',
         ]);

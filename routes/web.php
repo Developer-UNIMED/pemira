@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FacultyController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SemaController;
 use App\Http\Controllers\Admin\SemafController;
+use App\Http\Controllers\Admin\StudentLoginAccessController;
 use App\Http\Controllers\Admin\VoteResetController;
 use App\Http\Controllers\Admin\VotingReportController;
 use App\Http\Controllers\Auth\KeycloakAuthController;
@@ -20,12 +21,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::middleware('guest')->group(function (): void {
-    // Public Student SSO Login Portal
-    Route::get('/login', [StaffLoginController::class, 'showStudentLoginForm'])->name('login');
-    Route::get('/auth/keycloak/redirect', [KeycloakAuthController::class, 'redirect'])->name('auth.keycloak.redirect');
-    Route::get('/auth/keycloak/callback', [KeycloakAuthController::class, 'callback'])->name('auth.keycloak.callback');
+    // Public Student SSO Login Portal (disabled automatically when no active/upcoming schedule or closed)
+    Route::middleware('student.login.enabled')->group(function (): void {
+        Route::get('/login', [StaffLoginController::class, 'showStudentLoginForm'])->name('login');
+        Route::get('/auth/keycloak/redirect', [KeycloakAuthController::class, 'redirect'])->name('auth.keycloak.redirect');
+        Route::get('/auth/keycloak/callback', [KeycloakAuthController::class, 'callback'])->name('auth.keycloak.callback');
+    });
 
-    // Dedicated Administrator Login Portal
+    // Dedicated Administrator Login Portal (always accessible)
     Route::get('/administrator', [StaffLoginController::class, 'showAdministratorLoginForm'])->name('administrator.login');
     Route::post('/administrator', [StaffLoginController::class, 'authenticate'])->name('administrator.authenticate');
 });
@@ -58,6 +61,9 @@ Route::prefix('admin')
 
         Route::get('/reset-voting', [VoteResetController::class, 'index'])->name('vote-reset.index');
         Route::delete('/reset-voting', [VoteResetController::class, 'destroy'])->name('vote-reset.destroy');
+
+        Route::get('/akses-login', [StudentLoginAccessController::class, 'edit'])->name('student-login.edit');
+        Route::put('/akses-login', [StudentLoginAccessController::class, 'update'])->name('student-login.update');
 
         Route::resource('faculties', FacultyController::class)->except(['show']);
 

@@ -3,6 +3,7 @@
 namespace App\Services\Landing;
 
 use App\Models\ElectionSchedule;
+use App\Services\Auth\StudentLoginAccessService;
 use App\Services\Faculty\FacultyService;
 use App\Services\Modules\SemaService;
 use App\Services\Modules\SemafService;
@@ -20,11 +21,13 @@ class LandingDataService
         private readonly SemaService $semaService,
         private readonly SemafService $semafService,
         private readonly FacultyService $facultyService,
+        private readonly StudentLoginAccessService $studentLoginAccess,
     ) {}
 
     /**
      * @return array{
      *     scheduleState: array{schedule: ?ElectionSchedule, status: string, is_open: bool, message: string},
+     *     studentLoginState: array{is_enabled: bool, mode: string, allow_upcoming: bool, reason: string},
      *     semaCount: int,
      *     semafCount: int,
      *     facultyCount: int
@@ -52,10 +55,12 @@ class LandingDataService
         });
 
         $schedule = $this->hydrateSchedule($cached['schedule'] ?? null);
+        $scheduleState = $this->scheduleService->buildScheduleState($schedule);
 
         // Compute open/upcoming/closed state dynamically from current clock (0 SQL queries, exact to the second)
         return [
-            'scheduleState' => $this->scheduleService->buildScheduleState($schedule),
+            'scheduleState' => $scheduleState,
+            'studentLoginState' => $this->studentLoginAccess->resolveState($scheduleState),
             'semaCount' => (int) ($cached['semaCount'] ?? 0),
             'semafCount' => (int) ($cached['semafCount'] ?? 0),
             'facultyCount' => (int) ($cached['facultyCount'] ?? 0),

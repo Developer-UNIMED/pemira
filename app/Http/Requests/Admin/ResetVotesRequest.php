@@ -10,6 +10,8 @@ class ResetVotesRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        abort_unless((bool) config('pemira.vote_reset_enabled', false), 404);
+
         return (bool) $this->user()?->isAdmin();
     }
 

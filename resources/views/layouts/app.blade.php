@@ -98,10 +98,16 @@
                         <span class="sidebar-link-icon"><i class="fas fa-calendar-alt"></i></span>
                         <span>Jadwal Voting</span>
                     </a>
-                    <a href="{{ route('admin.vote-reset.index') }}" class="sidebar-link {{ request()->routeIs('admin.vote-reset.*') ? 'active' : '' }}">
-                        <span class="sidebar-link-icon"><i class="fas fa-rotate-left"></i></span>
-                        <span>Reset Suara Voting</span>
+                    <a href="{{ route('admin.student-login.edit') }}" class="sidebar-link {{ request()->routeIs('admin.student-login.*') ? 'active' : '' }}">
+                        <span class="sidebar-link-icon"><i class="fas fa-user-lock"></i></span>
+                        <span>Akses Login Mahasiswa</span>
                     </a>
+                    @if (config('pemira.vote_reset_enabled'))
+                        <a href="{{ route('admin.vote-reset.index') }}" class="sidebar-link {{ request()->routeIs('admin.vote-reset.*') ? 'active' : '' }}">
+                            <span class="sidebar-link-icon"><i class="fas fa-rotate-left"></i></span>
+                            <span>Reset Suara Voting</span>
+                        </a>
+                    @endif
                     <a href="{{ route('admin.faculties.index') }}" class="sidebar-link {{ request()->routeIs('admin.faculties.*') ? 'active' : '' }}">
                         <span class="sidebar-link-icon"><i class="fas fa-building-columns"></i></span>
                         <span>Master Fakultas</span>

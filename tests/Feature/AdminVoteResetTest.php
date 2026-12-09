@@ -121,8 +121,32 @@ class AdminVoteResetTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_vote_reset_module_is_hidden_and_returns_404_by_default(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Reset Suara Voting');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.vote-reset.index'))
+            ->assertNotFound();
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.vote-reset.destroy'), [
+                'election_schedule_id' => $this->schedule1->id,
+                'scope' => 'all',
+                'password' => 'AdminRahasia123!',
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('votes', 3);
+    }
+
     public function test_admin_can_view_vote_reset_page_with_schedule_stats(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->admin)
             ->get(route('admin.vote-reset.index'))
             ->assertOk()
@@ -133,6 +157,8 @@ class AdminVoteResetTest extends TestCase
 
     public function test_vote_reset_requires_valid_admin_password(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->admin)
             ->from(route('admin.vote-reset.index'))
             ->delete(route('admin.vote-reset.destroy'), [
@@ -148,6 +174,8 @@ class AdminVoteResetTest extends TestCase
 
     public function test_admin_can_reset_only_sema_votes_for_selected_schedule(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->admin)
             ->delete(route('admin.vote-reset.destroy'), [
                 'election_schedule_id' => $this->schedule1->id,
@@ -176,6 +204,8 @@ class AdminVoteResetTest extends TestCase
 
     public function test_admin_can_reset_only_semaf_votes_for_selected_schedule(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->admin)
             ->delete(route('admin.vote-reset.destroy'), [
                 'election_schedule_id' => $this->schedule1->id,
@@ -201,6 +231,8 @@ class AdminVoteResetTest extends TestCase
 
     public function test_admin_can_reset_all_votes_for_schedule_and_mahasiswa_can_vote_again(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->admin)
             ->delete(route('admin.vote-reset.destroy'), [
                 'election_schedule_id' => $this->schedule1->id,
@@ -231,6 +263,8 @@ class AdminVoteResetTest extends TestCase
 
     public function test_mahasiswa_cannot_access_or_execute_vote_reset(): void
     {
+        config(['pemira.vote_reset_enabled' => true]);
+
         $this->actingAs($this->mahasiswa)
             ->get(route('admin.vote-reset.index'))
             ->assertForbidden();
